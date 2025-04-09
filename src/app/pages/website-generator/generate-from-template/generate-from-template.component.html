@@ -1,0 +1,62 @@
+<div class="center-content-container">
+  <form #dynamicForm="ngForm">
+    
+    <ng-container *ngFor="let key of variableKeys">
+      <ng-container [ngSwitch]="variables[key].type">
+        
+        <!-- Text Input -->
+        <mat-form-field *ngSwitchCase="'text'" appearance="fill" class="full-width">
+          <mat-label>{{ variables[key].label }}</mat-label>
+          <input
+            matInput
+            [(ngModel)]="variables[key].value"
+            [placeholder]="variables[key].placeholder"
+            [name]="key"
+            required
+          />
+        </mat-form-field>
+
+        <!-- Text Input -->
+        <mat-form-field *ngSwitchCase="'string'" appearance="fill" class="full-width">
+          <mat-label>{{ variables[key].label }}</mat-label>
+          <input
+            matInput
+            [(ngModel)]="variables[key].value"
+            [placeholder]="variables[key].placeholder"
+            [name]="key"
+            required
+          />
+        </mat-form-field>
+
+        <!-- Textarea -->
+        <mat-form-field *ngSwitchCase="'textarea'" appearance="fill" class="full-width">
+          <mat-label>{{ variables[key].label }}</mat-label>
+          <textarea
+            matInput
+            [(ngModel)]="variables[key].value"
+            [placeholder]="variables[key].placeholder"
+            [name]="key"
+            rows="4"
+            required
+          ></textarea>
+        </mat-form-field>
+
+        <!-- File Upload -->
+        <div *ngSwitchCase="'file'" class="full-width file-upload">
+          <label>{{ variables[key].label }}</label>
+          <input
+            type="file"
+            (change)="handleFileUpload($event, key)"
+            [name]="key"
+          />
+          <p *ngIf="variables[key].value">{{ variables[key].value.name }}</p>
+        </div>
+
+      </ng-container>
+    </ng-container>
+
+    <button mat-raised-button color="primary" (click)="generatePage()">
+      Generate Page
+    </button>
+  </form>
+</div>

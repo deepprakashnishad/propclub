@@ -1,0 +1,62 @@
+@use '@angular/material' as mat;
+
+// Define a default typography configuration
+$custom-typography: mat.m2-define-typography-config(
+  $font-family: 'Roboto, sans-serif'
+);
+
+// Define common theme functions and mixins
+@mixin apply-typography($theme) {
+  @include mat.all-component-typographies($theme);
+}
+
+// Mixin to generate theme styles for light/dark modes
+@mixin generate-theme($theme) {
+  $palette: map-get($theme, color);
+  $primary: map-get($palette, primary);
+  $accent: map-get($palette, accent);
+  $warn: map-get($palette, warn);
+
+  body {
+    background-color: mat.get-color-from-palette($primary, 50);
+    color: mat.get-color-from-palette($primary, 900);
+    font-family: mat.get-typography-config($theme, body-1);
+  }
+
+  a {
+    color: mat.get-color-from-palette($accent, 500);
+    &:hover {
+      color: mat.get-color-from-palette($accent, 700);
+    }
+  }
+
+  .mat-toolbar {
+    background: mat.get-color-from-palette($primary);
+    color: white;
+  }
+
+  .mat-card {
+    background-color: mat.get-color-from-palette($primary, 100);
+    color: mat.get-color-from-palette($primary, 900);
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  .mat-button {
+    font-weight: 500;
+  }
+
+  // Utility classes for theme colors
+  .theme-primary {
+    color: mat.m2-get-color-from-palette($primary, 500);
+  }
+
+  .theme-accent {
+    color: mat.m2-get-color-from-palette($accent, 500);
+  }
+
+  .theme-warn {
+    color: mat.m2-get-color-from-palette($warn, 500);
+  }
+
+}

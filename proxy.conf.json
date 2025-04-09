@@ -1,0 +1,33 @@
+{
+    "/api-pincode/*": {
+      "target": "https://api.postalpincode.in",
+      "secure": true,
+      "changeOrigin": true,
+      "pathRewrite": {"^/api-pincode": ""}
+    },
+    "/api/*":{
+      "target": "http://localhost:1337",
+      "secure": false,
+      "changeOrigin": true,
+      "logLevel": "debug",
+      "pathRewrite": {"^/api": ""}
+    },
+    "/ecom/*":{
+      "target": "http://localhost:1338",
+      "secure": false,
+      "changeOrigin": true,
+      "pathRewrite": {"^/ecom": ""}
+    },
+    "/allpay/*":{
+      "target": "http://localhost:1339",
+      "secure": false,
+      "changeOrigin": true,
+      "pathRewrite": {"^/allpay": ""}
+    },
+    "/phonepe/*":{
+      "target": "https://api-preprod.phonepe.com/apis/pg-sandbox",
+      "secure": true,
+      "changeOrigin": true,
+      "pathRewrite": {"^/phonepe": ""}
+    }
+}

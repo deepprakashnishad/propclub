@@ -1,0 +1,72 @@
+  <!-- Property Image Carousel -->
+  <owl-carousel-o [options]="customOptions" class="full-carousel">
+    <ng-container *ngFor="let img of property.assets.imgs">
+      <ng-template carouselSlide>
+        <img [src]="img.downloadUrl" class="carousel-img">
+      </ng-template>
+    </ng-container>
+  </owl-carousel-o>
+
+  <div class="action-buttons flex-row gap-8">
+    <button mat-raised-button color="primary" (click)="onRequestCallback()">
+      <mat-icon>call</mat-icon>
+      Request Callback
+    </button>
+
+    <button mat-raised-button color="accent" (click)="onShare()">
+      <mat-icon>share</mat-icon>
+      Share
+    </button>
+  </div>
+
+  <!-- Property Header -->
+  <div class="property-header">
+    <div class="left">
+      <h2>{{property.pt}} in {{property.locality}}, {{property.city}}</h2>
+      <h3 class="price">₹ {{property.sp | number}}</h3>
+    </div>
+    <div class="right">
+      <p><strong>BHK:</strong> {{property.bhk}}</p>
+      <p><strong>Area:</strong> {{property.pArea}} sqft</p>
+      <p><strong>Type:</strong> {{property.pt}}</p>
+      <p>
+        <strong>Construction Status:</strong> 
+        <span *ngIf="property.cs === 'rm'">Ready to move</span>
+        <span *ngIf="property.cs === 'uc'">Under Consctruction</span>
+        <span *ngIf="property.cs === 'na'">Not Applicable</span>
+      </p>
+      <section class="section">
+        <h3>Property Details</h3>
+        <p><strong>Area:</strong> {{ property.pArea }} sq.ft</p>
+        <p><strong>State:</strong> {{ property.state }}</p>
+      </section>
+    </div>
+  </div>
+
+
+  <!-- Property Details -->
+  <div class="details-grid">
+    <p><strong>Owner:</strong> {{property.oname}}</p>
+    <p><strong>Address:</strong> {{property.building}}, {{property.locality}}, {{property.city}}, {{property.state}} - {{property.pincode}}</p>
+    <p><strong>Length x Width:</strong> {{property.l}}m x {{property.w}}m</p>
+    <p>
+      <strong>Furnishing: </strong> 
+      <span *ngIf="property.ft==='sf'">Semi-Furnished</span>
+      <span *ngIf="property.ft==='uf'">Unfurnished</span>
+      <span *ngIf="property.ft==='ff'">Fully-Furnished</span>
+    </p>
+  </div>
+
+  <section *ngIf="property.ameneties" class="section">
+    <h3>Amenities</h3>
+    <mat-chip-listbox>
+      <mat-chip-option *ngFor="let amenity of property.ameneties">{{ amenity.tagname }}</mat-chip-option>
+    </mat-chip-listbox>
+  </section>
+
+  <section *ngIf="property.nearby" class="section">
+    <h3>Nearby</h3>
+    <mat-chip-listbox>
+      <mat-chip-option *ngFor="let place of property.nearby">{{ place }}</mat-chip-option>
+    </mat-chip-listbox>
+  </section>

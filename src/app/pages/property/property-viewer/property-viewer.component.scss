@@ -1,0 +1,26 @@
+.property-card {
+  max-width: 800px;
+  margin: 24px auto;
+  padding: 16px;
+}
+
+.section {
+  margin-top: 16px;
+}
+
+.media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  img, video {
+    width: 150px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+}
+
+.my-2 {
+  margin: 16px 0;
+}

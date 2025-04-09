@@ -1,0 +1,179 @@
+<div class="join-us-container">
+  <div class="glass-card">
+
+    <!-- Left Section: Information -->
+    <div class="info-section">
+      <h1>Join the Property Success Club</h1>
+      <p>Unlock unlimited earning potential with just ₹250! Get access to premium property ads, share & earn commissions easily.</p>
+
+      <div class="trust-section">
+        <div class="stat">
+          <h2>{{ successfulDeals | number }}+</h2>
+          <p>Successful Deals Closed</p>
+        </div>
+        <div class="stat">
+          <h2>₹5 Cr+</h2>
+          <p>Total Commissions Paid</p>
+        </div>
+        <div class="stat">
+          <h2>10,000+</h2>
+          <p>Active Members</p>
+        </div>
+      </div>
+
+      <button mat-raised-button color="primary" class="pulse-button" (click)="formStep = 1">Join Now</button>
+    </div>
+
+    <!-- Right Section: Form -->
+    <div class="form-section">
+      <h2>Get Started</h2>
+
+      <div *ngIf="errors.length" class="alert alert-danger">
+      <ul>
+        <li *ngFor="let error of errors">{{error}}</li>
+      </ul>
+    </div>
+    <mat-tab-group mat-stretch-tabs dynamicHeight [(selectedIndex)]="selectedTab">
+      <mat-tab label="{{'SIGNUP_FORM.EXISTING_USER'|translate}}? {{'SIGNUP_FORM.LOGIN' | translate}}">
+        <mat-card>
+          <form fxLayout="column" [formGroup]="loginForm">
+            <p class="h4" fxFlexAlign.gt-xs="center">{{'SIGNUP_FORM.LOGIN' | translate}}</p>
+            <mat-form-field appearance="outline">
+              <input matInput placeholder="{{'SIGNUP_FORM.MOB_MAIL' | translate}}" type="text" id="inputUsername" formControlName="inputUsername" class="form-control">
+              <span matPrefix>
+                <i class="fa fa-user prefix grey-text"></i>&nbsp;&nbsp;
+              </span>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <input matInput placeholder="{{'SIGNUP_FORM.PASSWORD' | translate}}" [type]="hide?'password':'text'" id="inputPassword" formControlName="inputPassword" class="form-control" (keyup.enter)="login()">
+              <span matPrefix>
+                <i class="fa fa-lock prefix grey-text"></i>&nbsp;&nbsp;
+              </span>
+              <mat-icon class="mouse-hand" matSuffix (click)="hide = !hide">{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </mat-form-field>
+            <div fxLayout fxLayoutAlign="space-between center">
+              <mat-checkbox [hidden]="true" formControlName="inputRememberMe" ngDefaultControl>{{'SIGNUP_FORM.REMEMBER_ME' | translate}}</mat-checkbox>
+              <a mat-button color="primary">{{'SIGNUP_FORM.FORGOT_PASSWORD' | translate}}</a>
+              <!-- <a mat-button color="primary" [routerLink]="'/forgot-password'">{{'SIGNUP_FORM.FORGOT_PASSWORD' | translate}}</a> -->
+            </div>
+            
+            <div class="text-center py-4 mt-3">
+              <button class="full-width" mat-raised-button type="submit"  [disabled]="loginForm.invalid" color="primary" (click)="login();">{{'SIGNUP_FORM.LOGIN' | translate}}</button>
+            </div>
+          </form>
+        </mat-card>
+      </mat-tab>
+      <mat-tab label="{{'SIGNUP_FORM.NEW_USER'|translate}}? {{'SIGNUP_FORM.SIGNUP' | translate}}">
+        <form [formGroup]="cardForm" fxLayout="column">
+          <div *ngIf="formStep === 1" class="form-step">
+            <p class="h4" fxFlexAlign="center">{{'SIGNUP_FORM.SIGNUP' | translate}}</p>
+
+            <mat-form-field appearance="outline">
+              <input matInput type="text" id="materialFormCardNameEx" formControlName="materialFormCardNameEx" placeholder="{{'SIGNUP_FORM.NAME' | translate}}" class="form-control">
+              <span matPrefix>
+                <i class="fa fa-user prefix grey-text"></i>&nbsp;&nbsp;
+              </span>
+              <mat-error >Please provide your full name</mat-error>
+            </mat-form-field>
+
+            <!-- Material input email -->
+            <mat-form-field appearance="outline">
+              <input type="text" id="materialFormCardMobile" formControlName="materialFormCardMobile" class="form-control" matInput placeholder="{{'SIGNUP_FORM.MOBILE' | translate}}">
+              <span matPrefix>
+                <i class="fa fa-phone prefix grey-text"></i>&nbsp;&nbsp;
+              </span>
+              <mat-error >Please provide a valid 10 digit mobile number</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <input type="email" id="materialFormCardEmailEx" formControlName="materialFormCardEmailEx" class="form-control" matInput placeholder="{{'SIGNUP_FORM.EMAIL' | translate}}">
+              <span matPrefix>
+                <i class="fa fa-envelope prefix grey-text"></i>&nbsp;&nbsp;
+              </span>
+              <mat-error >Please provide a valid email</mat-error>
+            </mat-form-field>
+            <div><button mat-raised-button color="primary" (click)="nextStep()">Next</button></div>
+          </div>
+          <div *ngIf="formStep === 2" class="form-step">
+            <app-pincode-fetcher (areaSelected)="areaSelected($event)"></app-pincode-fetcher>
+            <app-person-exact-match (personSelected)="referrerSelected($event)" [mobileNumber]="this.referrerMobile" inputLabel="{{'SIGNUP_FORM.REFERRER' | translate}}" 
+            errorLabel="{{'SELECT_PERSON_PROMPT'|translate}}" [isMandatory]="true"></app-person-exact-match>
+            <div>
+              <button mat-stroked-button (click)="prevStep()">Back</button>
+              <button mat-raised-button color="primary" (click)="nextStep()">Next</button>
+            </div>
+          </div>
+          <div *ngIf="formStep === 3" class="form-step">
+          <!-- Material input password -->
+          <mat-form-field class="password" appearance="outline">
+            <input [type]="hide?'password':'text'" id="materialFormCardPasswordEx" formControlName="materialFormCardPasswordEx" class="form-control" matInput placeholder="{{'SIGNUP_FORM.PASSWORD' | translate}}" (keyup.enter)="onSubmit()" />
+            <span matPrefix>
+              <i class="fa fa-lock prefix grey-text"></i>&nbsp;&nbsp;
+            </span>
+            <mat-icon class="mouse-hand" matSuffix (click)="hide = !hide">{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
+            <mat-error >Password should have atleast 4 characters</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="password" appearance="outline">
+            <span matPrefix>
+              <i class="fa fa-lock prefix grey-text"></i>&nbsp;&nbsp;
+            </span>
+            <input [type]="hide?'password':'text'" id="materialFormCardConfirmPass" formControlName="materialFormCardConfirmPass" class="form-control" matInput placeholder="{{'SIGNUP_FORM.CONFIRM_PASSWORD' | translate}}" (keyup.enter)="onSubmit()">
+            <mat-error >Password and confirm password not matching</mat-error>
+          </mat-form-field>
+          
+          <div class="tnc-link" (click)="openTnC()">{{'SIGNUP_FORM.TNC' | translate}}</div>
+          <!-- <mat-error *ngIf="!referrer">Please select referrer</mat-error> -->
+          <div *ngIf="true">
+            <button mat-raised-button color="accent" class="cta-final" (click)="onSubmit()" type="reset" [disabled]="cardForm.invalid">Complete Registration</button>
+            <!-- <button class="full-width" mat-raised-button type="reset" [disabled]="cardForm.invalid" color="primary" (click)="onSubmit();"> {{'SIGNUP_FORM.REGISTER'|translate}}</button>-->
+          </div>
+        </div>
+        </form>
+      </mat-tab>
+    </mat-tab-group>
+
+      <!-- <div *ngIf="formStep === 1" class="form-step">
+        <mat-form-field appearance="outline">
+          <mat-label>Full Name</mat-label>
+          <input matInput [(ngModel)]="name" type="text" placeholder="Enter your name" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Email Email</mat-label>
+          <input matInput [(ngModel)]="email" type="email" placeholder="Enter your email" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mobile Number</mat-label>
+          <input matInput [(ngModel)]="mobile" type="tel" placeholder="Enter your mobile number" required>
+        </mat-form-field>
+
+        <div><button mat-raised-button color="primary" (click)="nextStep()">Next</button></div>
+      </div>
+
+      <div *ngIf="formStep === 2" class="form-step">
+        <app-pincode-fetcher></app-pincode-fetcher>
+        <div>
+	        <button mat-stroked-button (click)="prevStep()">Back</button>
+	        <button mat-raised-button color="primary" (click)="nextStep()">Next</button>
+	      </div>
+      </div>
+
+      <div *ngIf="formStep === 3" class="form-step">
+        <h3>Almost Done!</h3>
+        <mat-form-field appearance="outline">
+          <mat-label>New Password</mat-label>
+          <input matInput [(ngModel)]="password" type="password" placeholder="Create a new password" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Confirm Password</mat-label>
+          <input matInput [(ngModel)]="confirmPassword" type="password" placeholder="Retype same password" required>
+        </mat-form-field>
+
+        <button mat-raised-button color="accent" class="cta-final" (click)="onSubmit()">Complete Registration</button>
+      </div> -->
+    </div>
+  </div>
+</div>

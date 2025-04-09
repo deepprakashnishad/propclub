@@ -1,0 +1,12 @@
+<div fxLayout fxLayoutGap="8px">
+	<mat-form-field class="example-full-width">
+		<input #itemInput #itemInputTrigger matInput [placeholder]="label" aria-label="Item" [matAutocomplete]="auto" [formControl]="itemCtrl" (keyup.enter)="addOption()">
+		<mat-autocomplete #auto="matAutocomplete" (optionSelected)="optionSelected($event.option)" [displayWith]="displayFn.bind(this)">
+		  <mat-option *ngFor="let item of filteredItems | async" [value]="item">
+		    <span>{{ item.tagname }}</span>
+		  </mat-option>
+		</mat-autocomplete>
+		<button matSuffix *ngIf="enableAdd" mat-icon-button color="primary" (click)="openTagEditorDialog()"><mat-icon>add</mat-icon></button>
+	</mat-form-field>
+	
+</div>

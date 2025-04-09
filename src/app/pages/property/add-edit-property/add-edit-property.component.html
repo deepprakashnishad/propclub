@@ -1,0 +1,186 @@
+<div class="property-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2>Post your property</h2>
+    <p>Sell or rent your property</p>
+    <div class="progress-bar">
+      <div class="progress" style="width: 10%;"></div>
+    </div>
+    <div class="steps">
+      <div class="step active" (click)="currentStep=1">
+        <span class="circle"></span>
+        <span class="text">Property Details 
+          <span class="status" *ngIf="currentStep===1">In progress</span>
+          <span class="status" *ngIf="currentStep===2 || currentStep===3">Completed</span>
+        </span>
+      </div>
+      <div class="step" (click)="currentStep=2">
+        <span class="circle pending"></span>
+        <span class="text">Price Details 
+          <span class="status pending" *ngIf="currentStep===1">Pending</span>
+          <span class="status pending" *ngIf="currentStep===2">In Progress</span>
+          <span class="status pending" *ngIf="currentStep===3">Completed</span>
+        </span>
+      </div>
+      <div class="step" (click)="currentStep=3" *ngIf="selectedProperty.id">
+        <span class="circle pending"></span>
+        <span class="text">Upload Images 
+          <span class="status pending" *ngIf="currentStep===3">In Progress</span>
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="content">
+    <div *ngIf="currentStep === 1">
+      <h3>Add Property Details</h3>
+      
+      <!-- Name Input -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Your Name</mat-label>
+        <input matInput type="text" [(ngModel)]="selectedProperty.oname">
+      </mat-form-field>
+
+      <!-- City Search -->
+      <app-pincode-fetcher 
+        (areaSelected)="areaSelected($event)"
+        [selectedAddress]="address" 
+        class="full-width"></app-pincode-fetcher>
+      <!-- <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Search City</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput type="text">
+      </mat-form-field> -->
+
+      <!-- Property Type Selection -->
+      <h4>Property Type</h4>
+      <div class="property-grid">
+        <div *ngFor="let property of propertyTypes" 
+             class="property-card" 
+             [class.selected]="property.selected"
+             (click)="selectPropertyType(property)">
+          <mat-icon>{{ property.icon }}</mat-icon>
+          <span>{{ property.name }}</span>
+        </div>
+      </div>
+
+      <!-- Placeholder for Additional Fields -->
+      <h4>Building/Project/Society <span *ngIf="selectedProperty.pt==='Apartment'">(Mandatory)</span><span *ngIf="selectedProperty.pt!=='Apartment'">(Optional)</span></h4>
+      <mat-form-field class="full-width" [(ngModel)]="selectedProperty.building">
+        <input matInput type="text" [(ngModel)]="selectedProperty.building">
+      </mat-form-field>
+
+      <h4>Locality</h4>
+      <mat-form-field class="full-width">
+        <input matInput type="text" [(ngModel)]="selectedProperty.locality">
+      </mat-form-field>
+
+      <div *ngIf="selectedProperty.pt!=='Plot' && selectedProperty.pt!=='Agricultural Land'">
+        <h4>BHK</h4>
+        <div class="furnish-options">
+          <mat-button-toggle-group [(ngModel)]="selectedProperty.bhk">
+            <mat-button-toggle value="1RK">1RK</mat-button-toggle>
+            <mat-button-toggle value="1BHK">1BHK</mat-button-toggle>
+            <mat-button-toggle value="1.5BHK">1.5BHK</mat-button-toggle>
+            <mat-button-toggle value="2BHK">2BHK</mat-button-toggle>
+            <mat-button-toggle value="3BHK">3BHK</mat-button-toggle>
+            <mat-button-toggle value="3+BHK">3+BHK</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+      </div>
+
+      <!-- <h4>Built-up Area(Sq. ft.)</h4>
+      <mat-form-field class="full-width">
+        <input matInput placeholder="Built-up Area(Sq. ft.)" type="number" [(ngModel)]="selectedProperty.pArea">
+      </mat-form-field> -->
+
+      <h4 *ngIf="selectedProperty.pt==='Plot' || selectedProperty.pt==='Agricultural Land'">Plot Area(Sq. ft.)</h4>
+      <h4 *ngIf="selectedProperty.pt!=='Plot' && selectedProperty.pt!=='Agricultural Land'">Built-up Area(Sq. ft.)</h4>
+      <mat-form-field class="full-width">
+        <input matInput placeholder="Area(Sq. ft.)" type="number" [(ngModel)]="selectedProperty.pArea">
+      </mat-form-field>
+
+      <div *ngIf="selectedProperty.pt==='Plot' || selectedProperty.pt==='Agricultural Land'">
+        <h4>Length(Feet)</h4>
+        <mat-form-field class="full-width">
+          <input matInput placeholder="Length(Feet)" type="number" [(ngModel)]="selectedProperty.l">
+        </mat-form-field>
+
+        <h4>Width(Feet)</h4>
+        <mat-form-field class="full-width">
+          <input matInput placeholder="Width(Feet)" type="number" [(ngModel)]="selectedProperty.w">
+        </mat-form-field>
+      </div>
+
+      <h4>Furnish Type</h4>
+      <div class="furnish-options">
+        <mat-button-toggle-group [(ngModel)]="selectedProperty.ft">
+          <mat-button-toggle value="ff">Fully Furnished</mat-button-toggle>
+          <mat-button-toggle value="sf">Semi Furnished</mat-button-toggle>
+          <mat-button-toggle value="uf">Unfurnished</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <!-- Add Furnishings / Amenities -->
+      <p class="add-amenities">+ Add Furnishings / Amenities</p>
+      <app-tag-chip-input [inputLabel]="'Furnishings/Amenities'" [key]="'ameneties'" (selectedTagEmitter)="amenitiesUpdated($event, 'ameneties')" [selectedTags]="selectedProperty.ameneties"></app-tag-chip-input>
+      <!-- Share with Agents -->
+      <div class="checkbox-container">
+        <mat-checkbox color="primary" [(ngModel)]="selectedProperty.swa">Share listing information with agents</mat-checkbox>
+      </div>
+
+      <!-- Next Button -->
+      <button *ngIf="!selectedProperty.id" mat-flat-button color="primary" class="full-width" (click)="nextStep()">
+        Next, add price details
+      </button>
+      <button *ngIf="selectedProperty.id" mat-flat-button color="primary" class="full-width" (click)="nextStep()">
+        Save
+      </button>
+    </div>
+    <div class="form-container" *ngIf="currentStep === 2">
+      <!-- Back Button -->
+      <button mat-icon-button class="flex flex-row" (click)="previousStep()">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back</span>
+      </button>
+      <h2>Add Price Details</h2>
+
+      <!-- Cost Input -->
+      <mat-form-field class="full-width">
+        <mat-label>Cost</mat-label>
+        <input matInput type="number" placeholder="Sale Price(INR)" [(ngModel)]="selectedProperty.sp"/>
+      </mat-form-field>
+
+      <!-- Construction Status -->
+      <div *ngIf="selectedProperty.pt!=='Plot' && selectedProperty.pt!=='Agricultural Land'">
+        <h4>Construction Status</h4>
+        <div class="furnish-options">
+          <mat-button-toggle-group [(ngModel)]="selectedProperty.cs">
+            <mat-button-toggle value="rm">Ready to Move</mat-button-toggle>
+            <mat-button-toggle value="uc">Under Construction</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+      </div>
+
+      <!-- Possession Date -->
+      <mat-form-field class="full-width" *ngIf="selectedProperty.cs==='uc'">
+        <mat-label>Possession Date</mat-label>
+        <input matInput [matDatepicker]="possessionDatepicker" />
+        <mat-datepicker-toggle matSuffix [for]="possessionDatepicker"></mat-datepicker-toggle>
+        <mat-datepicker #possessionDatepicker></mat-datepicker>
+      </mat-form-field>
+
+      <!-- Post Property Button -->
+      <button mat-raised-button color="primary" class="post-btn" (click)="postProperty()">Post Property</button>
+    </div>
+    <div class="form-container" *ngIf="currentStep === 3">
+      <app-uploader [maxAllowedFileSize]="50" [uploadPath]="'property/'+selectedProperty.id" [isMultiple]="true" (imageUploaded)="assetsUploaded($event, 'images')" header="Property Images" [displayUploadedFiles]="true"></app-uploader>     
+      <div fxLayout>
+        <mat-card class="uploader-card-image" *ngFor="let image of selectedProperty.assets.imgs">
+          <img *ngIf="image && image['downloadUrl']" [src]="image['downloadUrl']" width="150px" height="auto" />
+        </mat-card>
+      </div>
+    </div>
+  </main>
+</div>

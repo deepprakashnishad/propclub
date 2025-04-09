@@ -1,0 +1,87 @@
+<div class="center-content-container">
+	<form #templateForm="ngForm">
+		<div class="flex">
+			
+		</div>
+	  <mat-form-field appearance="fill" class="full-width">
+	    <mat-label>Template Name</mat-label>
+	    <input
+	      matInput
+	      placeholder="e.g., modern1"
+	      name="name"
+	      required
+	      [(ngModel)]="template.name"
+	      #nameCtrl="ngModel"
+	    />
+	    <mat-error *ngIf="nameCtrl.invalid && nameCtrl.touched">Name is required</mat-error>
+	  </mat-form-field>
+
+	  <mat-form-field appearance="fill" class="full-width">
+	    <mat-label>Page Path</mat-label>
+	    <input
+	      matInput
+	      placeholder="e.g., /index.html"
+	      name="pagePath"
+	      required
+	      [(ngModel)]="template.pagePath"
+	      #pathCtrl="ngModel"
+	    />
+	    <mat-error *ngIf="pathCtrl.invalid && pathCtrl.touched">Path is required</mat-error>
+	  </mat-form-field>
+
+	  	<mat-form-field appearance="outline" class="full-width">
+		  <mat-label>Select Website Category</mat-label>
+		  <mat-select [(ngModel)]="template.category" name="category">
+		    <mat-option *ngFor="let category of websiteCategories" [value]="category.value">
+		      <mat-icon matTooltip="{{ category.tooltip }}" class="mr-2">{{ category.icon }}</mat-icon>
+		      {{ category.display }}
+		    </mat-option>
+		  </mat-select>
+		</mat-form-field>
+
+		<mat-form-field appearance="fill" class="full-width">
+		  <mat-label>Choose a Theme</mat-label>
+		  <mat-select [(ngModel)]="template.theme" name="theme">
+		    <mat-option 
+		      *ngFor="let theme of themes" 
+		      [value]="theme.value"
+		      [matTooltip]="theme.description">
+		      {{ theme.display }}
+		    </mat-option>
+		  </mat-select>
+		</mat-form-field>
+
+	  <mat-form-field appearance="fill" class="full-width">
+	    <mat-label>HTML Content</mat-label>
+	    <textarea
+	      matInput
+	      rows="10"
+	      placeholder="<html>...</html>"
+	      name="html"
+	      required
+	      [(ngModel)]="template.html"
+	      #htmlCtrl="ngModel"
+	      (ngModelChange)="updatePreview()"
+	    ></textarea>
+	    <mat-error *ngIf="htmlCtrl.invalid && htmlCtrl.touched">HTML content is required</mat-error>
+	  </mat-form-field>
+
+	  <p class="add-amenities">+ Search Tags</p>
+      <app-tag-chip-input [inputLabel]="'Search Tags'" [key]="'website-search-tags'" (selectedTagEmitter)="searchTagsUpdated($event, 'tags')" [selectedTags]="template.tags"></app-tag-chip-input>
+
+      <div class="flex-row row-wrap gap-12">
+		  <button mat-stroked-button (click)="openMetadataDialog()"> Configure Template Variables </button>
+
+		  <button mat-stroked-button color="warn" (click)="onReset()">
+		    Reset
+		  </button>
+
+		  <button mat-raised-button color="primary" [disabled]="templateForm.invalid || loading" (click)="onSubmit()">
+		    {{ loading ? 'Submitting…' : 'Submit' }}
+		  </button>
+		</div>
+	</form>
+
+	<h3>Live Preview:</h3>
+	<iframe #previewIframe class="preview-frame full-width" style="height: '120vh'"></iframe>
+</div>

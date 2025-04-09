@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Configure Template Variables</h2> 
+<mat-dialog-content> 
+	<div *ngFor="let variable of variables; let i = index" class="variable-group"> 
+		<mat-form-field appearance="fill" class="half-width"> 
+			<mat-label>Name</mat-label> 
+			<input matInput [(ngModel)]="variable.name" readonly /> 
+		</mat-form-field>
+		<mat-form-field appearance="fill" class="half-width">
+	  	<mat-label>Label</mat-label>
+		  <input matInput [(ngModel)]="variable.label" placeholder="Display Label" />
+		</mat-form-field>
+
+		<mat-form-field appearance="fill" class="half-width">
+		  <mat-label>Type</mat-label>
+		  <mat-select [(ngModel)]="variable.type">
+		    <mat-option value="string">Text</mat-option>
+		    <mat-option value="textarea">Textarea</mat-option>
+		    <mat-option value="image">Image</mat-option>
+		    <mat-option value="file">File</mat-option>
+		  </mat-select>
+		</mat-form-field>
+
+		<mat-form-field appearance="fill" class="half-width">
+		  <mat-label>Default Value</mat-label>
+		  <input matInput [(ngModel)]="variable.value" />
+		</mat-form-field>
+
+		<!-- <button mat-icon-button color="warn" (click)="onDelete(i)" matTooltip="Delete Variable">
+		  <mat-icon>delete</mat-icon>
+		</button> -->
+		<mat-divider class="my-2"></mat-divider>
+	</div> 
+</mat-dialog-content> 
+<mat-dialog-actions align="end"> 
+	<button mat-button (click)="onCancel()">Cancel</button> 
+	<button mat-raised-button color="primary" (click)="onSave()">Save</button> 
+</mat-dialog-actions>

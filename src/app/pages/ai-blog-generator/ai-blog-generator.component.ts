@@ -1,0 +1,168 @@
+// Angular 19 Blogging Component with SSR Support
+
+import { Component, Inject, OnInit } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Meta, Title } from '@angular/platform-browser';
+import { HttpClient } from '@angular/common/http';
+import { MaterialModules } from './../../../material.module';
+import { SharedModule } from '../../shared.module';
+
+
+@Component({
+  selector: 'app-ai-blog-generator',
+  standalone: true,
+  imports: [MaterialModules, SharedModule],  
+  templateUrl: './ai-blog-generator.component.html',
+  styleUrls: ['./ai-blog-generator.component.scss']
+})
+export class AiBlogGeneratorComponent implements OnInit {
+  themes = ['light', 'dark'];
+  selectedTheme = 'light';
+  apiUrl = 'http://localhost:1337/user/theme';
+  postsApiUrl = 'http://localhost:1337/posts'; // Adjust based on backend
+  blogPosts: any[] = []; // Store blog posts
+
+  constructor(
+    @Inject(DOCUMENT) private document: Document,
+    private meta: Meta,
+    private title: Title,
+    private http: HttpClient
+  ) {}
+
+  ngOnInit() {
+    this.fetchUserTheme();
+    this.fetchBlogPosts();
+    this.setSEO();
+  }
+
+  fetchUserTheme() {
+    this.http.get<{ theme: string }>(this.apiUrl).subscribe(
+      (response) => {
+        if (response.theme) {
+          this.selectedTheme = response.theme;
+          this.applyTheme(this.selectedTheme);
+        }
+      },
+      (error) => console.error('Error fetching theme:', error)
+    );
+  }
+
+  applyTheme(theme: string) {
+    this.selectedTheme = theme;
+    this.document.body.className = theme;
+    this.saveUserTheme(theme);
+  }
+
+  saveUserTheme(theme: string) {
+    this.http.post(this.apiUrl, { theme }).subscribe(
+      () => console.log('Theme saved successfully'),
+      (error) => console.error('Error saving theme:', error)
+    );
+  }
+
+  setSEO() {
+    this.title.setTitle('AI-Powered Blogging Platform');
+    this.meta.addTags([
+      { name: 'description', content: 'Generate daily blog posts using AI with SEO optimization.' },
+      { name: 'keywords', content: 'AI blog, SEO blogging, automated content, AdSense-ready' }
+    ]);
+  }
+
+  fetchBlogPosts() {
+    this.http.get<any[]>(this.postsApiUrl).subscribe(
+      (response) => {
+        this.blogPosts = response;
+      },
+      (error) => console.error('Error fetching blog posts:', error)
+    );
+  }
+
+  deletePost(postId: string) {
+    if (confirm('Are you sure you want to delete this post?')) {
+      this.http.delete(`${this.postsApiUrl}/${postId}`).subscribe(
+        () => {
+          this.blogPosts = this.blogPosts.filter(post => post.id !== postId);
+          console.log('Post deleted successfully');
+        },
+        error => console.error('Error deleting post:', error)
+      );
+    }
+  }
+
+  editPost(post: any) {
+    // Simple prompt for now, later you can add a modal for better UX
+    const updatedTitle = prompt('Edit Title:', post.title);
+    const updatedContent = prompt('Edit Content:', post.content);
+    
+    if (updatedTitle !== null && updatedContent !== null) {
+      this.http.put(`${this.apiUrl}/posts/${post.id}`, { title: updatedTitle, content: updatedContent }).subscribe(
+        updatedPost => {
+          post.title = updatedTitle;
+          post.content = updatedContent;
+          console.log('Post updated successfully');
+        },
+        error => console.error('Error updating post:', error)
+      );
+    }
+  }
+
+  addNewPost() {
+    const newTitle = prompt('Enter Post Title:');
+    const newContent = prompt('Enter Post Content:');
+
+    if (newTitle && newContent) {
+      const newPost = { title: newTitle, content: newContent, userId: 'some-user-id' }; // Replace with actual user ID if needed
+
+      this.http.post(this.postsApiUrl, newPost).subscribe(
+        (response: any) => {
+          this.blogPosts.unshift(response); // Add new post at the top
+          console.log('Post added successfully');
+        },
+        (error) => console.error('Error adding post:', error)
+      );
+    }
+  }
+
+  generatePost() {
+    const topic = prompt('Enter a topic for AI to generate a post:');
+
+    if (topic) {
+      this.http.post(`${this.postsApiUrl}/generate`, { topic }).subscribe(
+        (response: any) => {
+          if (response && response.title && response.content) {
+            this.blogPosts.unshift(response); // Add AI-generated post to the list
+            console.log('AI-generated post added successfully');
+          } else {
+            console.error('Invalid AI response:', response);
+          }
+        },
+        (error) => console.error('Error generating post:', error)
+      );
+    }
+  }
+
+  viewPost(post: any) {
+    const newTab = window.open('', '_blank');
+    if (newTab) {
+      // newTab.document.write(post.content);
+      newTab.document.write(`
+        <html>
+          <head>
+            <title>${post.title}</title>
+            <style>
+              body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: auto; }
+              img { max-width: 100%; height: auto; }
+              iframe { width: 100%; }
+            </style>
+          </head>
+          <body>
+            ${post.content} <!-- This will render HTML properly -->
+          </body>
+        </html>
+      `);
+      newTab.document.close();
+    } else {
+      alert('Please allow pop-ups to view the full post.');
+    }
+  }
+}

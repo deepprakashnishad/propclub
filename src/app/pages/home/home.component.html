@@ -1,0 +1,33 @@
+<div class="carousel-container">
+  <!-- <section class="hero">
+    <div class="hero-overlay">
+      <h1>Start Earning with Property Sales & Referrals</h1>
+      <p>Join now and unlock new income opportunities.</p>
+      <button mat-raised-button color="accent">Join Now</button>
+    </div>
+  </section> -->
+
+  <owl-carousel-o [options]="customOptions" class="full-carousel">
+  <ng-container *ngFor="let slide of slides">
+    <ng-template carouselSlide>
+      <img [src]="slide.image" class="carousel-img" alt="{{ slide.title }}">
+      <div class="overlay">
+        <h2>{{ slide.title }}</h2>
+        <p>{{ slide.description }}</p>
+      </div>
+    </ng-template>
+  </ng-container>
+</owl-carousel-o>
+
+  <!-- <div class="features">
+    <mat-card class="feature-card" *ngFor="let feature of features">
+      <mat-card-header>
+        <mat-icon>{{ feature.icon }}</mat-icon>
+        <mat-card-title>{{ feature.title }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ feature.description }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div> -->
+</div>

@@ -1,0 +1,19 @@
+.full-width { width: 100%; margin-bottom: 1rem; }
+
+.category-toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.category-toggle {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  min-width: 160px;
+}
+
+.category-label {
+  margin-left: 8px;
+  font-size: 14px;
+}

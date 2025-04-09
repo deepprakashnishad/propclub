@@ -1,0 +1,100 @@
+<!-- <app-progress-spinner></app-progress-spinner> -->
+<mat-toolbar class="navbar" #navToolbar [ngClass]="{'shrink': shrinkToolbar}">	
+	
+	<mat-toolbar-row class="main-header-item fxHide-lt-md" [ngClass]="{'shrink': shrinkToolbar}">
+		<div  class="flex-row row-start-l gap-8">
+			<picture (click)="navigateTo('/')">
+				<source media="(min-width:650px)" srcset="/assets/images/logo4.png">
+				<!-- <source media="(min-width:650px)" srcset="/assets/images/logo-72x72.png"> -->
+			  	<!-- <source media="(min-width:465px)" srcset="/assets/images/logo-48x48.png"> -->
+			  	<img class="brand" src="/assets/images/logo-final.png" height="150" alt="FlipNetPro" style="width:auto;">
+			</picture>
+			<h1 class="navbar-title" [ngClass]="{'shrink-title': shrinkToolbar}">Flip Net Pro</h1>
+		</div>
+		<div class="nav-menu-container" fxLayout="row" fxFlex="grow" fxLayoutAlign="center">
+			<button class="web-nav-menu" mat-button (click)="navigateTo('/')">
+				{{"NAV.HOME" | translate}}
+			</button>
+			<button class="web-nav-menu" mat-button (click)="navigateTo('/about-us')">
+				{{"NAV.ABOUT_US" | translate}}
+			</button>
+			<button class="web-nav-menu" mat-button (click)="navigateTo('/about-us')">
+				List Properties
+			</button>
+			<button class="web-nav-menu" mat-button (click)="navigateTo('/website/generator-landing')">
+				Website Builder
+			</button>
+			<button class="web-nav-menu" mat-button (click)="navigateTo('/blogger')">
+				Blogger
+			</button>
+			<button class="web-nav-menu" mat-button (click)="navigateTo('/dashboard')" *ngIf="isLoggedIn">
+				{{"NAV.PROFILE" | translate}}
+			</button>
+
+			<!-- <mat-select fxFlex="10" class="big-navbar-select" [(value)]="selectedLanguage" (selectionChange)="updateLanguage($event)">
+				<mat-option *ngFor="let lang of langs" [value]="lang.mValue">{{lang.displayName}}</mat-option>
+			</mat-select> -->
+		</div>
+		<div class="sign-in" fxLayout="row" fxLayoutAlign="end">
+			<button class="web-nav-menu" mat-button (click)="toggleLoginStatus(isLoggedIn)" *ngIf="isLoggedIn">
+				{{"NAV.LOGOUT" | translate}} <mat-icon>logout</mat-icon>
+			</button>
+			<button class="web-nav-menu" mat-button (click)="toggleLoginStatus(isLoggedIn)" *ngIf="!isLoggedIn">
+				{{"NAV.LOGIN" | translate}} <mat-icon>lock</mat-icon>
+			</button>
+		</div>
+	</mat-toolbar-row>
+	
+	<mat-toolbar-row class="narrow-navbar fxHide-gt-sm">
+		<div fxLayout="row" fxFlex="30" class="flex-row row-start-l gap-8">
+			<div class="header-logo" (click)="navigateTo('/')">
+				<img src="/assets/images/logo_final.png" alt="FNP" height="48" style="width:auto">
+			 </div>
+		</div>
+		<div fxLayout="row" fxFlex="20"></div>
+		<div fxLayout="row" fxFlex="50" fxLayoutAlign="end">
+			<button mat-icon-button  (click)="toggleLoginStatus(isLoggedIn)">
+				<mat-icon>{{isLoggedIn?'logout':'lock'}}</mat-icon>
+			</button>
+			<button mat-icon-button (click)="toggleLeftDrawer()">
+				<mat-icon *ngIf="!isLeftBarOpen">menu</mat-icon>
+				<mat-icon *ngIf="isLeftBarOpen">close</mat-icon>
+			</button>
+		</div>
+	</mat-toolbar-row>
+</mat-toolbar>
+<div [hidden]="isLeftBarOpen" [@openClose]="isLeftBarOpen?'open':'closed'" class="left-drawer" fxLayout="column" fxLayoutGap="16px" fxHide.gt-sm>
+	<div fxLayout="column" fxLayoutGap="16px">
+		<div>
+			<button style="margin-left: 5%;" mat-icon-button class="mobPageLink-close" (click)="toggleLeftDrawer()">
+			{{"CLOSE" | translate}} <mat-icon>close</mat-icon>
+		</button>
+		</div>
+		<button mat-button class="mobPageLink" (click)="navigateTo('/')">
+			{{"NAV.HOME" | translate}}
+		</button>
+		<button *ngIf="isLoggedIn" mat-button class="mobPageLink" (click)="navigateTo('/profile')">
+			{{"NAV.PROFILE" | translate}}
+		</button>
+		<button mat-button class="mobPageLink" (click)="navigateTo('/about-us')">
+			{{"NAV.ABOUT_US" | translate}}
+		</button>
+		
+		<!-- <button mat-button *ngIf="pwa.promptEvent" class="mobPageLink" (click)="installPwa()">
+			{{"NAV.INSTALL" | translate}}
+		</button> -->
+		
+		<!-- <mat-select fxFlex="10" class="mobPageLink" [(value)]="selectedLanguage" (selectionChange)="updateLanguage($event)">
+			<mat-option *ngFor="let lang of langs" [value]="lang.mValue">{{lang.displayName}}</mat-option>
+		</mat-select> -->
+		<button class="mobPageLink" *ngIf="!isLoggedIn" mat-button (click)="toggleLoginStatus(isLoggedIn)">
+			{{"NAV.LOGIN" | translate}} <mat-icon>lock</mat-icon>
+		</button>
+
+		<button class="mobPageLink" *ngIf="isLoggedIn" mat-button (click)="toggleLoginStatus(isLoggedIn)">
+			{{"NAV.LOGOUT" | translate}} <mat-icon>logout</mat-icon>
+		</button>
+
+		<div class="version" fxFlexAlign="start">Version 1.0.0</div>
+	</div>
+</div>

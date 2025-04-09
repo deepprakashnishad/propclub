@@ -1,0 +1,114 @@
+<div class="main-body-container dashboard-container">
+  	<h2>Dashboard</h2>
+
+  	<div class="flex-row row-start-l row-center-s gap-16 gap-s-8">
+  		<!-- User Activation Status -->
+	  	<mat-card class="user-status-card" *ngIf="user.status === 'Inactive'">
+		    <mat-card-title>Activate Your Account</mat-card-title>
+		    <mat-card-content>
+		      <p>Your account is inactive.</p>
+		      <button mat-raised-button color="primary" (click)="makePayment()">Pay ₹100 to Activate</button>
+		    </mat-card-content>
+	  	</mat-card>
+
+	  	<!-- Address Section -->
+	  	<mat-card class="address-card">
+		    <mat-card-title>Address</mat-card-title>
+		    <mat-card-content>
+		      <p>{{ address.street }}, {{ address.city }}</p>
+		      <p>{{ address.state }} - {{ address.zip }}</p>
+		    </mat-card-content>
+	  	</mat-card>
+  	</div>
+
+  	<div class="charts-container">
+	  	<mat-card class="chart-card">
+		    <mat-card-title>Team Activation Status</mat-card-title>
+		    <canvas 
+		      *ngIf="isBrowser"
+		      baseChart
+		      [data]="pieChartData"
+		      [type]="pieChartType">  <!-- 'chartType' should be 'type' in latest versions -->
+		    </canvas>
+		    <div class="flex-row row-space-between-l row-center-s">
+			    <div>Active Members - 10</div>
+			    <div>Inactive Members - 40</div>
+			</div>
+	  	</mat-card>
+
+	  	<mat-card class="chart-card">
+		    <mat-card-title>Leads Summary</mat-card-title>
+		    <canvas 
+		      *ngIf="isBrowser"
+		      baseChart
+		      [data]="leadsChartData"
+		      [type]="leadsChartType">  <!-- 'chartType' should be 'type' in latest versions -->
+		    </canvas>
+	  	</mat-card>
+
+	  	<mat-card class="chart-card">
+		    <mat-card-title>Monthly Earnings</mat-card-title>
+		    <canvas 
+		      *ngIf="isBrowser"
+		      baseChart
+		      [data]="barChartData"
+		      [type]="barChartType">  <!-- Use 'type' instead of 'chartType' -->
+		    </canvas>
+		    <div>Total Earnings - ₹{{ earnings.total }}</div>
+		    <div>Current Month Earnings - ₹{{ earnings.thisMonth }}</div>
+	  	</mat-card>
+	</div>
+
+  	<!-- Leads Table -->
+  <mat-card class="table-card">
+    <mat-card-title>Leads</mat-card-title>
+    <mat-table [dataSource]="leads">
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>Name</mat-header-cell>
+        <mat-cell *matCellDef="let lead">{{ lead.name }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+        <mat-cell *matCellDef="let lead">{{ lead.status }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="commission">
+        <mat-header-cell *matHeaderCellDef>Commission</mat-header-cell>
+        <mat-cell *matCellDef="let lead">₹{{ lead.commission }}</mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumnsLeads"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumnsLeads;"></mat-row>
+    </mat-table>
+  </mat-card>
+
+  <!-- Team Performance Table -->
+  <mat-card class="table-card">
+    <mat-card-title>Team Performance</mat-card-title>
+    <mat-table [dataSource]="team">
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>Name</mat-header-cell>
+        <mat-cell *matCellDef="let member">{{ member.name }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="referrals">
+        <mat-header-cell *matHeaderCellDef>Referrals</mat-header-cell>
+        <mat-cell *matCellDef="let member">{{ member.referrals }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="earnings">
+        <mat-header-cell *matHeaderCellDef>Earnings</mat-header-cell>
+        <mat-cell *matCellDef="let member">₹{{ member.earnings }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+        <mat-cell *matCellDef="let member">{{ member.status }}</mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumnsTeam"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumnsTeam;"></mat-row>
+    </mat-table>
+  </mat-card>
+</div>

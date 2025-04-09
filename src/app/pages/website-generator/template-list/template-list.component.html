@@ -1,0 +1,113 @@
+<div class="center-content-container template-list-wrapper">
+  <div class="search-container gap-12">
+    <mat-button-toggle-group
+      [(ngModel)]="selectedCategory"
+      name="categoryGroup"
+      appearance="legacy"
+      class="category-toggle-group flex-row flex-wrap"
+    >
+      <mat-button-toggle
+          *ngFor="let category of websiteCategories"
+          [value]="category.value"
+          matTooltip="{{ category.tooltip }}"
+          matTooltipPosition="above"
+          class="category-toggle m8">
+        <mat-icon>{{ category.icon }}</mat-icon>
+        <span class="category-label">{{ category.display }}</span>
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-form-field appearance="outline" class="search-box full-width">
+      <mat-label>Search Templates</mat-label>
+      <input matInput [(ngModel)]="searchTerm" placeholder="Enter name..." />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+  <div *ngIf="viewType==='tile'">
+    <div class="grid-container">
+      <div class="flex-row row-wrap">
+        <div class="m8" *ngFor="let template of filteredTemplates">
+          <mat-card class="template-card">
+            <mat-card-header>
+              <mat-card-title>{{ template.name }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <!-- <owl-carousel-o *ngIf="template.assets.imgs.length > 1; else singleImage" [options]="{ loop: true, dots: true, nav: true, items: 1 }">
+                <ng-container *ngFor="let img of template.assets.imgs">
+                  <ng-template carouselSlide>
+                    <img [src]="img.downloadUrl" alt="Template image" />
+                  </ng-template>
+                </ng-container>
+              </owl-carousel-o> -->
+              <ng-template #singleImage>
+                <img [src]="template.assets.imgs[0]?.downloadUrl" alt="Template preview" />
+              </ng-template>
+            </mat-card-content>
+            <mat-card-actions align="end" class="gap-12">
+              <button mat-stroked-button color="primary" (click)="onView(template)">
+                Demo
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-raised-button color="primary" (click)="onGenerate(template)">
+                Select
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noTemplates>
+      <p style="text-align:center; padding: 2rem;">No templates found</p>
+    </ng-template>
+  </div>
+  <div *ngIf="viewType==='list'">
+    <table mat-table [dataSource]="dataSource" class="mat-elevation-z2 full-width-table">
+      <!-- Name Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef> Template Name </th>
+        <td mat-cell *matCellDef="let element"> {{element.name}} </td>
+      </ng-container>
+
+      <!-- Page Path Column -->
+      <ng-container matColumnDef="pagePath">
+        <th mat-header-cell *matHeaderCellDef> Page Path </th>
+        <td mat-cell *matCellDef="let element"> {{element.pagePath}} </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let element">
+          <button mat-icon-button color="primary" (click)="onView(element)">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          <button mat-icon-button color="accent" (click)="onEdit(element)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="onDelete(element)">
+            <mat-icon>delete</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="onGenerate(element)">
+            <mat-icon>settings</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+    <mat-paginator
+      [length]="totalCount"
+      [pageSize]="limit"
+      [pageSizeOptions]="[5, 10, 20, 50]"
+      showFirstLastButtons
+      (page)="onPageChange($event)">
+    </mat-paginator>
+  </div>
+
+  <!-- FAB Button -->
+  <button mat-fab color="primary" class="fab-button" (click)="onAdd()">
+    <mat-icon>add</mat-icon>
+  </button>
+</div>

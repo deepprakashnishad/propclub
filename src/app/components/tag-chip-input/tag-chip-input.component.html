@@ -1,0 +1,29 @@
+<mat-form-field class="full-width">
+	<mat-chip-grid #inputList>
+	    <mat-chip-row
+	      *ngFor="let tag of selectedTags"
+	      removable="true"
+	      (removed)="remove(tag)">
+	      <div *ngIf="tag">
+		      <span>{{tag.tagname}}</span>
+		      <mat-icon matChipRemove>cancel</mat-icon>
+		  </div>
+	    </mat-chip-row>
+  	</mat-chip-grid>
+	<input
+		matInput
+      [placeholder]="inputLabel"
+      #tagInput
+      #itemInputTrigger
+      [formControl]="inputCntl"
+      [matAutocomplete]="tagAuto"
+      [matChipInputFor]="inputList"
+      (focus)="openPanel()"
+      [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+      [matChipInputAddOnBlur]="true" />
+		
+	<mat-autocomplete #tagAuto="matAutocomplete" (optionSelected)="selected($event)" [displayWith]="displayFn.bind(this)">
+	    <mat-option *ngFor="let tag of tagFilteredList | async" [value]="tag">{{tag.tagname}}</mat-option>
+	</mat-autocomplete>
+	<button matSuffix mat-icon-button color="primary" (click)="openTagEditorDialog()"><mat-icon>add</mat-icon></button>
+</mat-form-field>

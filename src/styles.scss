@@ -1,1 +1,290 @@
-/* You can add global styles to this file, and also import other style files */
+@use './styles/themes/light-theme';
+@use './styles/themes/dark-theme';
+@use './styles/themes/flipnetpro-theme';
+@use 'ngx-owl-carousel-o/lib/styles/scss/owl.carousel';
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap');
+
+// @use 'ngx-owl-carousel-o/lib/styles/scss/owl.theme.default';
+
+// Define spacing values
+$sizes: (2, 4, 8, 10, 12, 16, 20, 24, 32, 40); // Add more values as needed
+
+// Loop to generate classes for general gaps (all sides)
+@each $size in $sizes {
+  .gap-#{$size} {
+    margin: #{$size}px !important;
+  }
+}
+
+// Loop to generate classes for specific margins (top, bottom, left, right)
+@each $size in $sizes {
+  .m-#{$size} { margin: #{$size}px !important; }
+  .mt-#{$size} { margin-top: #{$size}px !important; }
+  .mb-#{$size} { margin-bottom: #{$size}px !important; }
+  .ml-#{$size} { margin-left: #{$size}px !important; }
+  .mr-#{$size} { margin-right: #{$size}px !important; }
+}
+
+@each $size in $sizes {
+  .p#{$size} { padding: #{$size}px !important; }
+  .pt-#{$size} { padding-top: #{$size}px !important; }
+  .pb-#{$size} { padding-bottom: #{$size}px !important; }
+  .pl-#{$size} { padding-left: #{$size}px !important; }
+  .pr-#{$size} { padding-right: #{$size}px !important; }
+}
+
+// Generate gap classes for flexbox and grid layouts
+@each $size in $sizes {
+  .gap-#{$size} {
+    gap: #{$size}px !important;
+  }
+}
+
+// Responsive gap classes
+@media (max-width: 1199px) and (min-width: 992px) {
+  @each $size in $sizes {
+    .gap-m-#{$size} { gap: #{$size}px !important; }
+  }
+}
+
+@media (max-width: 991px) and (min-width: 768px) {
+  @each $size in $sizes {
+    .gap-s-#{$size} { gap: #{$size}px !important; }
+  }
+}
+
+@media (max-width: 767px) {
+  @each $size in $sizes {
+    .gap-xs-#{$size} { gap: #{$size}px !important; }
+  }
+}
+
+
+html, body { 
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+/* Primary website alignment settings */
+@media (min-width: 1200px) {
+  .main-body-container{padding: 16px}
+}
+
+/* Primary website alignment settings */
+@media (max-width: 1199px) and (min-width: 992px) {
+  .main-body-container{padding: 12px}
+}
+
+/* Primary website alignment settings */
+@media (max-width: 991px) and (min-width: 768px) {
+  .main-body-container{padding: 8px}
+}
+
+/* Primary website alignment settings */
+@media (max-width: 767px) {
+  .main-body-container{padding: 4px}
+}
+
+// Define breakpoints
+$breakpoints: (
+  xs: 600px,
+  sm: 960px,
+  md: 1280px,
+  lg: 1440px,
+  xl: 1920px
+);
+
+// Mixin for responsive visibility
+@mixin hide-below($size) {
+  @media (max-width: map-get($breakpoints, $size) - 1) {
+    display: none !important;
+  }
+}
+
+@mixin hide-above($size) {
+  @media (min-width: map-get($breakpoints, $size)) {
+    display: none !important;
+  }
+}
+
+// Utility classes
+.fxHide-lt-sm { @include hide-below(sm); }  // Hide if screen < Small
+.fxHide-lt-md { @include hide-below(md); }  // Hide if screen < Medium
+.fxHide-lt-lg { @include hide-below(lg); }  // Hide if screen < Large
+
+.fxHide-gt-sm { @include hide-above(sm); }  // Hide if screen > Small
+.fxHide-gt-md { @include hide-above(md); }  // Hide if screen > Medium
+.fxHide-gt-lg { @include hide-above(lg); }  // Hide if screen > Large
+
+
+/* Base flex container */
+.flex-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+.row-start { justify-content: flex-start; }
+.row-end { justify-content: flex-end; }
+.row-center { justify-content: center; }
+.row-space-between { justify-content: space-between; }
+.row-space-around { justify-content: space-around; }
+.row-space-evenly { justify-content: space-evenly; }
+.row-column { flex-direction: column; }
+
+/* Alignment for Large Screens (≥1200px) */
+@media (min-width: 1200px) {
+  .row-start-l { justify-content: flex-start; }
+  .row-end-l { justify-content: flex-end; }
+  .row-center-l { justify-content: center; }
+  .row-space-between-l { justify-content: space-between; }
+  .row-space-around-l { justify-content: space-around; }
+  .row-space-evenly-l { justify-content: space-evenly; }
+  .row-column-l { flex-direction: column; }
+}
+
+/* Alignment for Medium Screens (≥992px) */
+@media (max-width: 1199px) and (min-width: 992px) {
+  .row-start-m { justify-content: flex-start; }
+  .row-end-m { justify-content: flex-end; }
+  .row-center-m { justify-content: center; }
+  .row-space-between-m { justify-content: space-between; }
+  .row-space-around-m { justify-content: space-around; }
+  .row-space-evenly-m { justify-content: space-evenly; }
+  .row-column-m { flex-direction: column; }
+}
+
+/* Alignment for Small Screens (≥768px) */
+@media (max-width: 991px) and (min-width: 768px) {
+  .row-start-s { justify-content: flex-start; }
+  .row-end-s { justify-content: flex-end; }
+  .row-center-s { justify-content: center; }
+  .row-space-between-s { justify-content: space-between; }
+  .row-space-around-s { justify-content: space-around; }
+  .row-space-evenly-s { justify-content: space-evenly; }
+  .row-column-s { flex-direction: column; }
+}
+
+/* Alignment for Extra Small Screens (≤767px) */
+@media (max-width: 767px) {
+  .row-start-xs { justify-content: flex-start; }
+  .row-end-xs { justify-content: flex-end; }
+  .row-center-xs { justify-content: center; }
+  .row-space-between-xs { justify-content: space-between; }
+  .row-space-around-xs { justify-content: space-around; }
+  .row-space-evenly-xs { justify-content: space-evenly; }
+  .row-column-xs { flex-direction: column; }
+}
+
+/* Base flex column container */
+.flex-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+/* Alignment for Large Screens (≥1200px) */
+@media (min-width: 1200px) {
+  .column-start-l { align-items: flex-start; }
+  .column-end-l { align-items: flex-end; }
+  .column-center-l { align-items: center; }
+  .column-stretch-l { align-items: stretch; }
+  .column-baseline-l { align-items: baseline; }
+  .column-row-l { flex-direction: row; }
+}
+
+/* Alignment for Medium Screens (≥992px) */
+@media (max-width: 1199px) and (min-width: 992px) {
+  .column-start-m { align-items: flex-start; }
+  .column-end-m { align-items: flex-end; }
+  .column-center-m { align-items: center; }
+  .column-stretch-m { align-items: stretch; }
+  .column-baseline-m { align-items: baseline; }
+  .column-row-m { flex-direction: row; }
+}
+
+/* Alignment for Small Screens (≥768px) */
+@media (max-width: 991px) and (min-width: 768px) {
+  .column-start-s { align-items: flex-start; }
+  .column-end-s { align-items: flex-end; }
+  .column-center-s { align-items: center; }
+  .column-stretch-s { align-items: stretch; }
+  .column-baseline-s { align-items: baseline; }
+  .column-row-s { flex-direction: row; }
+}
+
+/* Alignment for Extra Small Screens (≤767px) */
+@media (max-width: 767px) {
+  .column-start-xs { align-items: flex-start; }
+  .column-end-xs { align-items: flex-end; }
+  .column-center-xs { align-items: center; }
+  .column-stretch-xs { align-items: stretch; }
+  .column-baseline-xs { align-items: baseline; }
+  .column-row-xs { flex-direction: row; }
+}
+
+
+/* Generic flex item to ensure proper spacing */
+.flex-item {
+  flex: 1;
+  min-width: 150px;
+  text-align: center;
+  padding: 10px;
+}
+
+.mat-mdc-card{
+  padding: 8px;
+}
+
+.notifier-error .mat-mdc-snackbar-surface, .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled).mat-unthemed{
+  background-color: #ffc9c9 !important;
+  color: #b30404 !important;
+}
+
+.notifier-success .mat-mdc-snackbar-surface, .notifier-success .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled).mat-unthemed{
+  background-color: #d1fbbf !important;
+  color: #33a801 !important;
+}
+
+.notifier-warning .mat-mdc-snackbar-surface, .notifier-warning .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled).mat-unthemed{
+  background-color: #ffe1c4 !important;
+  color: #d26700 !important;
+}
+
+.notifier-info .mat-mdc-snackbar-surface, .notifier-info .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled).mat-unthemed{
+  background-color: #c4ecff !important;
+  color: #026fa4 !important;
+}
+
+.full-width{
+  width: 100%;
+}
+
+.bContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 600px;    /* Or any limit like 720px */
+  width: 100%;
+  margin: 0 auto !important;
+  box-sizing: border-box;
+}
+
+.center-content-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+  width: 100%;
+  box-sizing: border-box;
+}

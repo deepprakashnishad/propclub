@@ -1,0 +1,22 @@
+/*.template-list-wrapper { 
+	padding: 20px; 
+	table { width: 100%; margin-top: 10px; } 
+	mat-paginator { margin-top: 10px; } 
+}*/
+
+.template-list-wrapper {
+  position: relative;
+  padding-bottom: 70px; // leave space for FAB
+}
+
+.full-width-table {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.fab-button {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 1000;
+}

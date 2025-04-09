@@ -1,0 +1,11 @@
+<div *ngIf="!(downloadURL) && type==='firestorage'">
+  <div *ngIf="percentage | async as pct">
+    <progress [value]="pct" max="100"></progress> {{ pct | number:'1.0-2' }}%
+  </div>
+
+  <div *ngIf="displayUploadedFiles && downloadURL as url">
+    <h3>Upload Complete!</h3>
+    <img [src]="url" alt="Uploaded Image"><br>
+    <a [href]="url" target="_blank" rel="noopener">Download</a>
+  </div>
+</div>
