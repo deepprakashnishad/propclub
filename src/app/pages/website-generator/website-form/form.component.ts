@@ -33,12 +33,14 @@ import { ThemePalette } from '@angular/material/core';
 })
 export class FormComponent {
   private fb = inject(FormBuilder);
-  
+  audience: string;
   websiteForm = this.fb.group({
     businessName: ['', [Validators.required, Validators.minLength(3)]],
-    subdomain: ['', [Validators.pattern(/^[a-z0-9-]+$/)]],
+    // subdomain: ['', [Validators.pattern(/^[a-z0-9-]+$/)]],
     tagline: ['', Validators.maxLength(100)],
     category: ['business', Validators.required],
+    tone: ['friendly', Validators.required],
+    audience: [],
     primaryColor: ['#3f51b5'],
     secondaryColor: ['#ff4081'],
     layoutType: ['standard'],
@@ -60,6 +62,13 @@ export class FormComponent {
     { value: 'ecommerce', viewValue: 'E-commerce' }
   ];
 
+  tones = [
+    { value: 'friendly', viewValue: 'Friendly' },
+    { value: 'professional', viewValue: 'Professional' },
+    { value: 'bold', viewValue: 'Bold' },
+    { value: 'earty_serene', viewValue: 'Earthy & Serene' }
+  ];
+
   layoutTypes = [
     { value: 'standard', viewValue: 'Standard' },
     { value: 'centered', viewValue: 'Centered' },
@@ -70,6 +79,8 @@ export class FormComponent {
   isLoading = false;
   primaryPalette: ThemePalette = 'primary';
   accentPalette: ThemePalette = 'accent';
+  customAudienceEnabled:boolean = false;
+  customAudience: string;
 
   constructor(private builderService: WebsiteGeneratorService) {}
 
@@ -81,6 +92,10 @@ export class FormComponent {
     });
   }
 
+  onAudienceChange(event){
+    this.audience = event;
+  }
+
   onSubmit() {
     if (this.websiteForm.invalid || !this.selectedTheme) return;
 
@@ -89,10 +104,11 @@ export class FormComponent {
       ...this.websiteForm.value,
       theme: this.selectedTheme.id
     };
+
+    formData['audience'] = this.audience;
     
-    this.builderService.generateWebsite(formData).subscribe({
+    this.builderService.generateWebsiteContent(formData).subscribe({
       next: (response) => {
-        this.downloadWebsite(response.downloadUrl);
         this.isLoading = false;
       },
       error: (err) => {

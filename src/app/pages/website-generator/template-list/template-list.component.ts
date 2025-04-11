@@ -179,9 +179,10 @@ export class TemplateListComponent implements OnInit {
 	}
 
 	onGenerate(ele: any) {
-	  this.router.navigate(['/website/generate-from-template', ele.id], {
+	  this.router.navigate(['/website/generate-from-template'], {
 	  	queryParams: {
-	  		"businessId": this.businessId
+	  		"businessId": this.businessId,
+	  		"templateId": ele.id
 	  	}
 	  });
 	}

@@ -1,0 +1,7 @@
+<button mat-raised-button (click)="updateSite()">Update Site</button>
+<div
+  #previewContainer
+  class="preview-container"
+  [innerHTML]="previewHtml"
+  (input)="onInputChange($event)"
+></div>

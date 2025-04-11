@@ -206,6 +206,7 @@ export class RegisterTemplateComponent {
 
   openMetadataDialog() { 
     this.extractVariables();
+    console.log(this.htmlVariables);
     const dialogRef = this.dialog.open(
       VariableMetadataDialogComponent, 
       { width: '800px', data: {vars: [...this.htmlVariables], old: this.template.variables} // make a shallow copy 
@@ -231,7 +232,6 @@ export class RegisterTemplateComponent {
       this.notifier.error(result.message);
       return;
     }
-
 
     this.websiteService.registerTemplate(this.template).subscribe(result=>{
       if(result.success){
@@ -268,16 +268,76 @@ export class RegisterTemplateComponent {
     }
   }
 
-  extractVariables(){
-    if(!this.template.html){
+  extractVariables() {
+    if (!this.template.html) {
       return;
     }
-    const matches = this.template.html.match(/{{\s*[\w.]+\s*}}/g) || [];
-    const cleaned = matches.map(m => m.replace(/{{\s*|\s*}}/g, ''));
 
-    // Remove duplicates
-    this.htmlVariables = [...new Set(cleaned)].map(ele=>{return {name: ele, type: "string"}});
-    console.log(this.template.variables);
+    const loopRegex = /{{#each (\w+)}}([\s\S]*?){{\/each}}/g;
+    const singleVarRegex = /{{\s*([\w.]+)\s*}}/g;
+
+    const loopVariables: any[] = [];
+    const loopFieldSet = new Set<string>();
+
+    let modifiedHtml = this.template.html;
+
+    // Step 1: Extract loop blocks and their internal fields
+    let match;
+    while ((match = loopRegex.exec(this.template.html)) !== null) {
+      const loopName = match[1];
+      const loopContent = match[2];
+
+      const fields = Array.from(loopContent.matchAll(singleVarRegex))
+        .map(m => m[1]);
+
+      const uniqueFields = [...new Set(fields)];
+
+      const fieldObjects = uniqueFields.map(field => {
+        loopFieldSet.add(`${loopName}.${field}`); // Mark to exclude from top-level
+        return {
+          name: field,
+          type: this.inferType(field),
+          desc: '',
+          charLimit: 100
+        };
+      });
+
+      loopVariables.push({
+        name: loopName,
+        type: 'array',
+        desc: '',
+        fields: fieldObjects
+      });
+
+      modifiedHtml = modifiedHtml.replace(loopContent, '');
+    }
+
+    // Step 2: Extract all variables from full HTML
+    const allVars = Array.from(modifiedHtml.matchAll(singleVarRegex)).map(m => m[1]);
+
+    // Step 3: Remove loop variables (like features.title) from top-level
+    const topLevelVars = allVars
+      .filter(name => !loopFieldSet.has(name) && !name.includes('.')) // Keep only true top-level
+      .filter((v, i, arr) => arr.indexOf(v) === i); // Unique only
+
+    const flatVariables = topLevelVars.map(name => ({
+      name,
+      type: this.inferType(name),
+      desc: '',
+      charLimit: 100
+    }));
+
+    // Step 4: Combine top-level + loop-based variables
+    this.htmlVariables = [...flatVariables, ...loopVariables];
+  }
+
+  // 👇 Type inference based on variable name
+  inferType(name: string): string {
+    const lower = name.toLowerCase();
+    if (lower.includes('image') || lower.includes('logo')) return 'image';
+    if (lower.includes('file') || lower.includes('document')) return 'file';
+    if (lower.includes('desc') || lower.includes('text') || lower.includes('content')) return 'textarea';
+    return 'string';
   }
 
   searchTagsUpdated(event, type){

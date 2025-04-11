@@ -25,7 +25,7 @@
             </mat-error>
           </mat-form-field>
 
-          <mat-form-field appearance="outline">
+          <!-- <mat-form-field appearance="outline">
             <mat-label>Subdomain</mat-label>
             <input matInput formControlName="subdomain" placeholder="yourbusiness">
             <span matTextPrefix>https://</span>
@@ -33,7 +33,7 @@
             <mat-error *ngIf="subdomain?.errors?.['pattern']">
               Only lowercase letters, numbers and hyphens allowed
             </mat-error>
-          </mat-form-field>
+          </mat-form-field> -->
 
           <mat-form-field appearance="outline">
             <mat-label>Tagline</mat-label>
@@ -49,8 +49,58 @@
               </mat-option>
             </mat-select>
           </mat-form-field>
-        </div>
 
+          <mat-form-field appearance="outline">
+            <mat-label>Tone</mat-label>
+            <mat-select formControlName="tone">
+              <mat-option *ngFor="let tone of tones" [value]="tone.value">
+                {{ tone.viewValue }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="fill">
+            <mat-label>Target Audience</mat-label>
+            <mat-select [(ngModel)]="audience" (selectionChange)="onAudienceChange($event.value)" formControlName="audience">
+              <mat-optgroup label="Professionals">
+                <mat-option value="Working Professionals">Working Professionals</mat-option>
+                <mat-option value="Startup Founders">Startup Founders</mat-option>
+                <mat-option value="Freelancers">Freelancers</mat-option>
+                <mat-option value="Small Business Owners">Small Business Owners</mat-option>
+                <mat-option value="Corporate Teams">Corporate Teams</mat-option>
+              </mat-optgroup>
+              <mat-optgroup label="Education">
+                <mat-option value="Students">Students</mat-option>
+                <mat-option value="Parents">Parents</mat-option>
+                <mat-option value="Teachers">Teachers</mat-option>
+                <mat-option value="College Applicants">College Applicants</mat-option>
+              </mat-optgroup>
+              <mat-optgroup label="Consumers">
+                <mat-option value="Shoppers">Shoppers</mat-option>
+                <mat-option value="Food Lovers">Food Lovers</mat-option>
+                <mat-option value="Fitness Enthusiasts">Fitness Enthusiasts</mat-option>
+                <mat-option value="Pet Owners">Pet Owners</mat-option>
+                <mat-option value="Travelers">Travelers</mat-option>
+              </mat-optgroup>
+              <mat-optgroup label="B2B">
+                <mat-option value="Enterprise Clients">Enterprise Clients</mat-option>
+                <mat-option value="Agencies">Agencies</mat-option>
+                <mat-option value="Local Businesses">Local Businesses</mat-option>
+              </mat-optgroup>
+              <mat-option value="custom">Other...</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="flex-row gap-12">
+          
+
+          <!-- Optional custom input if 'Other' selected -->
+          <div *ngIf="customAudienceEnabled && audience==='custom'" class="mt-2">
+            <mat-form-field appearance="fill" class="full-width">
+              <mat-label>Enter Custom Audience</mat-label>
+              <input matInput [(ngModel)]="customAudience" />
+            </mat-form-field>
+          </div>
+        </div>
         <!-- Theme Selection Section -->
         <h2 class="section-title">Theme Selection</h2>
         <div class="theme-grid">

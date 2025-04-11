@@ -1,37 +1,76 @@
-<h2 mat-dialog-title>Configure Template Variables</h2> 
-<mat-dialog-content> 
-	<div *ngFor="let variable of variables; let i = index" class="variable-group"> 
-		<mat-form-field appearance="fill" class="half-width"> 
-			<mat-label>Name</mat-label> 
-			<input matInput [(ngModel)]="variable.name" readonly /> 
-		</mat-form-field>
-		<mat-form-field appearance="fill" class="half-width">
-	  	<mat-label>Label</mat-label>
-		  <input matInput [(ngModel)]="variable.label" placeholder="Display Label" />
-		</mat-form-field>
+<h2 mat-dialog-title>Configure Template Variables</h2>
 
-		<mat-form-field appearance="fill" class="half-width">
-		  <mat-label>Type</mat-label>
-		  <mat-select [(ngModel)]="variable.type">
-		    <mat-option value="string">Text</mat-option>
-		    <mat-option value="textarea">Textarea</mat-option>
-		    <mat-option value="image">Image</mat-option>
-		    <mat-option value="file">File</mat-option>
-		  </mat-select>
-		</mat-form-field>
+<mat-dialog-content>
+  <div *ngFor="let variable of variables; let i = index" class="variable-group border p-4 rounded-lg mb-4 bg-gray-50">
+    <mat-card class="full-width">
+      <mat-form-field appearance="fill" class="half-width">
+        <mat-label>Name</mat-label>
+        <input matInput [(ngModel)]="variable.name" readonly />
+      </mat-form-field>
 
-		<mat-form-field appearance="fill" class="half-width">
-		  <mat-label>Default Value</mat-label>
-		  <input matInput [(ngModel)]="variable.value" />
-		</mat-form-field>
+      <mat-form-field appearance="fill" class="half-width">
+        <mat-label>Description</mat-label>
+        <input matInput [(ngModel)]="variable.desc" placeholder="Description" />
+      </mat-form-field>
 
-		<!-- <button mat-icon-button color="warn" (click)="onDelete(i)" matTooltip="Delete Variable">
-		  <mat-icon>delete</mat-icon>
-		</button> -->
-		<mat-divider class="my-2"></mat-divider>
-	</div> 
-</mat-dialog-content> 
-<mat-dialog-actions align="end"> 
-	<button mat-button (click)="onCancel()">Cancel</button> 
-	<button mat-raised-button color="primary" (click)="onSave()">Save</button> 
+      <mat-form-field appearance="fill" class="half-width">
+        <mat-label>Type</mat-label>
+        <mat-select [(ngModel)]="variable.type" [disabled]="variable.type === 'array'">
+          <mat-option value="string">Text</mat-option>
+          <mat-option value="textarea">Textarea</mat-option>
+          <mat-option value="image">Image</mat-option>
+          <mat-option value="file">File</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="half-width" *ngIf="variable.type !== 'array'">
+        <mat-label>Special Instruction</mat-label>
+        <input matInput type="number" [(ngModel)]="variable.constraints" />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="half-width" *ngIf="variable.type === 'array'">
+        <mat-label>Loop Count(Number of items)</mat-label>
+        <input matInput type="number" [(ngModel)]="variable.loops" />
+      </mat-form-field>
+
+      <!-- Nested fields for array-type variables -->
+      <div *ngIf="variable.type === 'array'" class="variable-group border p-4 rounded-lg mb-4 bg-gray-50">
+        <h3 class="text-lg font-semibold mb-2">Fields in "{{ variable.name }}"</h3>
+        <div *ngFor="let field of variable.fields; let j = index" class="nested-field mb-2">
+          <mat-form-field appearance="fill" class="third-width">
+            <mat-label>Field Name</mat-label>
+            <input matInput [(ngModel)]="field.name" readonly />
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="third-width">
+            <mat-label>Description</mat-label>
+            <input matInput [(ngModel)]="field.desc" placeholder="Description" />
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="third-width">
+            <mat-label>Type</mat-label>
+            <mat-select [(ngModel)]="field.type">
+              <mat-option value="string">Text</mat-option>
+              <mat-option value="number">Number</mat-option>
+              <mat-option value="list">List</mat-option>
+              <mat-option value="array">Array</mat-option>
+              <mat-option value="textarea">Textarea</mat-option>
+              <mat-option value="image">Image</mat-option>
+              <mat-option value="file">File</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>Constraints</mat-label>
+            <input matInput type="number" [(ngModel)]="variable.constraints" />
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-card>
+    <mat-divider class="my-2"></mat-divider>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="onSave()">Save</button>
 </mat-dialog-actions>

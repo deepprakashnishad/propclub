@@ -139,7 +139,11 @@ import { MaterialModules } from './../../../../material.module';
 					      this.redirectTo = redirectTo;
 					    }
 					});
-					this.router.navigate([this.redirectTo], {queryParams: {businessId: result.data.id}});
+					this.router.navigate([this.redirectTo], {
+						queryParams: {
+							businessId: result.data.id
+						}
+					});
 				}
 				
 			}else{

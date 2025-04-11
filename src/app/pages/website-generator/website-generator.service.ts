@@ -83,12 +83,16 @@ export class WebsiteGeneratorService {
         catchError(this.handleError('Create Businesses', null)));
   }
 
+  generateWebsite(data: any): Observable<any> {
+    return this.http.post(`${this.websiteGeneratorUrl}/generate-site-from-template`, data);
+  }
+
   getThemes(): Observable<any> {
     return this.http.get(`${this.websiteGeneratorUrl}/themes`);
   }
 
-  generateWebsite(data: any): Observable<any> {
-    return this.http.post(`${this.websiteGeneratorUrl}/generate`, data);
+  generateWebsiteContent(data: any): Observable<any> {
+    return this.http.post(`${this.websiteGeneratorUrl}/generateContent`, data);
   }
 
   private handleError<T> (operation = 'operation', result?: T) {

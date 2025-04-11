@@ -7,8 +7,12 @@ import { MaterialModules } from '../../../../material.module';
 export interface TemplateVariable { 
 	name: string; 
 	type: string; 
-	label?: string; 
+	desc?: string; 
+	charLimit: number;
+	constraints: string;
 	value?: string; 
+	fields: Array<TemplateVariable>;
+	loops: number;
 }
 
 @Component({ 

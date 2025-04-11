@@ -29,7 +29,7 @@ export class GenerateFromTemplateComponent implements OnInit {
 
   businesses: any[] = []; 
   // selectedBusiness: any;
-  selectedBusinessId: string;
+  businessId: string;
 
   constructor(
     private route: ActivatedRoute,
@@ -44,10 +44,11 @@ export class GenerateFromTemplateComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
-      const templateId = params.get('id'); // Get ID from route
-      if(templateId){
-         this.fetchTemplate(templateId); 
+    this.route.queryParams.subscribe((params) => {
+      this.templateId = params['templateId']; // Get Template ID from route
+      this.businessId = params['businessId']; // Get Template ID from route
+      if(this.templateId){
+         this.fetchTemplate(this.templateId); 
       }
     });
   }
@@ -57,7 +58,7 @@ export class GenerateFromTemplateComponent implements OnInit {
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.success) {
         this.fetchBusinesses();
-        this.selectedBusinessId = result.data.id;
+        this.businessId = result.data.id;
         // this.selectedBusiness = result.data;
       }
     });
@@ -110,12 +111,12 @@ export class GenerateFromTemplateComponent implements OnInit {
       this.notifier.error("Invalid form");
       return;
     }
-    if(!this.selectedBusinessId){
+    if(!this.businessId){
       this.notifier.error("Please select or create a business");
       return  
     }
 
-    const selectedBusiness = this.businesses.find(ele => ele.id === this.selectedBusinessId);
+    const selectedBusiness = this.businesses.find(ele => ele.id === this.businessId);
     console.log(this.form.value);
     const keys = Object.keys(this.form.value);
     const filledVariables = {};
@@ -124,9 +125,9 @@ export class GenerateFromTemplateComponent implements OnInit {
     }
 
     const payload = {
-      businessName: selectedBusiness.bn,
-      subdomain: selectedBusiness.sd,
+      businessId: this.businessId,
       templateId: this.template.id,
+      templateHtml: this.template.html,
       filledVariables: filledVariables
     };
     this.loading = true;

@@ -11,6 +11,7 @@ import { GenerateFromTemplateComponent } from './pages/website-generator/generat
 import { WebsiteGeneratorLandingComponent } from './pages/website-generator/website-generator-landing/website-generator-landing.component';
 import { CreateBusinessDialogComponent } from './pages/website-generator/create-business-dialog/create-business-dialog.component';
 import { FormComponent } from './pages/website-generator/website-form/form.component';
+import { WebPagePreviewComponent } from './pages/website-generator/web-page-preview/web-page-preview.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -25,7 +26,7 @@ export const routes: Routes = [
   { path: 'website/list-template', component: TemplateListComponent },
   { path: 'website/create-business', component: CreateBusinessDialogComponent },
   { path: 'website/generator-landing', component: WebsiteGeneratorLandingComponent },
-  { path: 'website/generate-from-template/:id', component: GenerateFromTemplateComponent },
+  { path: 'website/generate-from-template', component: GenerateFromTemplateComponent },
   { path: 'website/landing', component: FormComponent },
-
+  { path: 'website/preview', component: WebPagePreviewComponent}
 ];
