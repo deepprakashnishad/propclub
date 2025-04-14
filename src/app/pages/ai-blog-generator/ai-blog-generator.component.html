@@ -1,15 +1,40 @@
 <div class="blog-container mat-elevation-z4">
   <h1 class="mat-headline">AI-Powered Blogging Platform</h1>
 
-  <!-- Theme Selection -->
-  <mat-form-field appearance="outline">
-    <mat-label>Choose Theme</mat-label>
-    <mat-select [(value)]="selectedTheme" (selectionChange)="applyTheme($event.value)">
-      <mat-option *ngFor="let theme of themes" [value]="theme">
-        {{ theme | titlecase }}
-      </mat-option>
-    </mat-select>
-  </mat-form-field>
+  <div class="flex-row row-center">
+    <mat-form-field appearance="outline">
+      <mat-label>Niche</mat-label>
+      <mat-select [(value)]="selectedNiche" (selectionChange)="applySelection($event.value, 'niche')">
+        <mat-option *ngFor="let niche of niches" [value]="niche">
+          {{ niche | titlecase }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Tone</mat-label>
+      <mat-select [(value)]="selectedTone" (selectionChange)="applySelection($event.value, 'tone')">
+        <mat-option *ngFor="let tone of tones" [value]="tone">
+          {{ tone | titlecase }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Writing Style</mat-label>
+      <mat-select [(value)]="selectedWritingStyle" (selectionChange)="applySelection($event.value, 'writing')">
+        <mat-option *ngFor="let writingStyle of writingStyles" [value]="writingStyle">
+          {{ writingStyle | titlecase }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Goal</mat-label>
+      <mat-select [(value)]="selectedGoal" (selectionChange)="applySelection($event.value,'goal')">
+        <mat-option *ngFor="let goal of goals" [value]="goal">
+          {{ goal | titlecase }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
 
   <!-- Blog Controls -->
   <div class="blog-actions">
@@ -30,7 +55,7 @@
         </mat-card-content>
         <mat-card-actions>
           <button mat-button color="primary" (click)="editPost(post)">Edit</button>
-          <button mat-button color="accent" (click)="viewPost(post)">View</button>
+          <button mat-button color="info" (click)="viewPost(post)">View</button>
           <button mat-button color="warn" (click)="deletePost(post.id)">Delete</button>
         </mat-card-actions>
       </mat-card>

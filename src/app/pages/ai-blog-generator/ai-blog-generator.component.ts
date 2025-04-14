@@ -6,7 +6,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import { MaterialModules } from './../../../material.module';
 import { SharedModule } from '../../shared.module';
-
+import { NotifierService } from './../../services/notifier.service';
 
 @Component({
   selector: 'app-ai-blog-generator',
@@ -22,10 +22,29 @@ export class AiBlogGeneratorComponent implements OnInit {
   postsApiUrl = 'http://localhost:1337/posts'; // Adjust based on backend
   blogPosts: any[] = []; // Store blog posts
 
+
+  niches = ['Tech', 'Health & Wellness', 'Finance', 'Lifestyle', 'Business', 'Education', 'Entertainment', 'Gaming', 'Pets', 'Home Decor', 'Spirituality'];
+  selectedNiche = 'Tech';
+
+  tones = ['Professional / Formal', 'Conversational / Friendly', 'Witty / Funny', 'Inspirational / Motivational', 'Sarcastic / Edgy', 'Neutral / Informative'];
+  selectedTone = 'Conversational / Friendly';
+
+  writingStyles = ['Listicles', 'How-to Guides', 'Case Studies', 'News or Trend Commentary', 'Opinion / Editorial', 'Storytelling or Narrative', 'Reviews / Comparisons'];
+  selectedWritingStyle = 'News or Trend Commentary';
+
+  goals = ['Educational', 'Promotional / Affiliate', 'Awareness / Informative', 'Engagement / Viral', 'Thought Leadership'];
+  selectedGoal = 'Engagement / Viral';
+
+  niche: string;
+  tone: string;
+  writingStyle: string;
+  goal: string;
+
   constructor(
     @Inject(DOCUMENT) private document: Document,
     private meta: Meta,
     private title: Title,
+    private notifier: NotifierService,
     private http: HttpClient
   ) {}
 
@@ -51,6 +70,18 @@ export class AiBlogGeneratorComponent implements OnInit {
     this.selectedTheme = theme;
     this.document.body.className = theme;
     this.saveUserTheme(theme);
+  }
+
+  applySelection(event: string, type: string){
+    if(type==="goal"){
+      this.selectedGoal = event;
+    }else if(type==="tone"){
+      this.selectedTone = event;
+    }else if(type==="writing"){
+      this.selectedWritingStyle = event;
+    }else if(type==="niche"){
+      this.selectedNiche = event;
+    }
   }
 
   saveUserTheme(theme: string) {
@@ -111,7 +142,14 @@ export class AiBlogGeneratorComponent implements OnInit {
     const newContent = prompt('Enter Post Content:');
 
     if (newTitle && newContent) {
-      const newPost = { title: newTitle, content: newContent, userId: 'some-user-id' }; // Replace with actual user ID if needed
+      const newPost = { 
+        title: newTitle, 
+        content: newContent,
+        goal: this.selectedGoal,
+        niche: this.selectedNiche,
+        writingStyle: this.selectedWritingStyle,
+        tone: this.selectedTone 
+      };
 
       this.http.post(this.postsApiUrl, newPost).subscribe(
         (response: any) => {
@@ -127,10 +165,18 @@ export class AiBlogGeneratorComponent implements OnInit {
     const topic = prompt('Enter a topic for AI to generate a post:');
 
     if (topic) {
-      this.http.post(`${this.postsApiUrl}/generate`, { topic }).subscribe(
+      const newPost = { 
+        topic: topic, 
+        goal: this.selectedGoal,
+        niche: this.selectedNiche,
+        writingStyle: this.selectedWritingStyle,
+        tone: this.selectedTone 
+      };
+      this.http.post(`${this.postsApiUrl}/generate`, newPost).subscribe(
         (response: any) => {
           if (response && response.title && response.content) {
             this.blogPosts.unshift(response); // Add AI-generated post to the list
+            this.notifier.success("Blog has been generated successfully");
             console.log('AI-generated post added successfully');
           } else {
             console.error('Invalid AI response:', response);

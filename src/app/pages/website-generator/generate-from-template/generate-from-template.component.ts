@@ -1,5 +1,5 @@
 // src/app/components/generate-from-template/generate-from-template.component.ts
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
 import { WebsiteGeneratorService } from '../website-generator.service';
@@ -8,8 +8,7 @@ import { SharedModule } from '../../../shared.module';
 import { MaterialModules } from './../../../../material.module';
 import { WebsiteTemplate } from './../website-template';
 import { Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog'; 
-import { CreateBusinessDialogComponent } from './../create-business-dialog/create-business-dialog.component';
+import { AuthenticationService } from './../../../services/auth-services/authentication.service';
 
 @Component({
   selector: 'app-generate-from-template',
@@ -28,8 +27,9 @@ export class GenerateFromTemplateComponent implements OnInit {
   variables: any[] = [];
 
   businesses: any[] = []; 
-  // selectedBusiness: any;
+  selectedBusiness: any;
   businessId: string;
+  pagePath: string;
 
   constructor(
     private route: ActivatedRoute,
@@ -38,7 +38,7 @@ export class GenerateFromTemplateComponent implements OnInit {
     private notifier: NotifierService,
     private router: Router,
     private activatedRoute: ActivatedRoute,
-    private dialog: MatDialog
+    private authService: AuthenticationService,
   ) {
     this.form = this.fb.group({});
   }
@@ -47,35 +47,52 @@ export class GenerateFromTemplateComponent implements OnInit {
     this.route.queryParams.subscribe((params) => {
       this.templateId = params['templateId']; // Get Template ID from route
       this.businessId = params['businessId']; // Get Template ID from route
-      if(this.templateId){
-         this.fetchTemplate(this.templateId); 
-      }
+      this.fetchFromLocal();
     });
   }
 
-  /*openCreateBusinessDialog() { 
-    const dialogRef = this.dialog.open(CreateBusinessDialogComponent, { width: '400px' });
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result?.success) {
-        this.fetchBusinesses();
-        this.businessId = result.data.id;
-        // this.selectedBusiness = result.data;
-      }
-    });
-  }  */
+  fetchFromLocal(){
+    this.selectedBusiness = this.authService.getTokenOrOtherStoredData("selected-site", "json");
+    this.template = this.authService.getTokenOrOtherStoredData("selectedTemplate", "json");    
+    if(!this.template){
+      this.fetchTemplate(this.templateId);
+    }
+    if(!this.selectedBusiness){
+      this.fetchBusiness(this.businessId);
+    }
+
+    if(this.template){
+      this.initializeFormAndVariables();  
+    }
+  }
 
   fetchTemplate(templateId) {
     this.websiteService.getTemplate(templateId).subscribe(result => {
       if(result.success){
         this.template = WebsiteTemplate.fromJSON(result.template);
-        this.variables = this.template.variables; 
-        this.variableKeys = Object.keys(this.variables);
-        this.buildForm(this.template.variables || {});
-
+        this.authService.saveJsonInLocaLStorage("selectedTemplate", this.template);
+        this.initializeFormAndVariables();
       }else{
         this.notifier.error(result.msg);
       }
-    });
+    });  
+  }
+
+  fetchBusiness(businessId) {
+    this.websiteService.getBusiness(businessId).subscribe(result => {
+      if(result.success){
+        this.selectedBusiness = result.data;
+        this.authService.saveJsonInLocaLStorage("selected-site", this.selectedBusiness);
+      }else{
+        this.notifier.error(result.msg);
+      }
+    });  
+  }
+
+  initializeFormAndVariables(){
+    this.variables = this.template.variables; 
+    this.variableKeys = Object.keys(this.variables);
+    this.buildForm(this.template.variables || {});
   }
 
   buildForm(variables: any) {
@@ -117,7 +134,6 @@ export class GenerateFromTemplateComponent implements OnInit {
     }
 
     const selectedBusiness = this.businesses.find(ele => ele.id === this.businessId);
-    console.log(this.form.value);
     const keys = Object.keys(this.form.value);
     const filledVariables = {};
     for(const key in this.form.value){
@@ -127,17 +143,27 @@ export class GenerateFromTemplateComponent implements OnInit {
     const payload = {
       businessId: this.businessId,
       templateId: this.template.id,
-      templateHtml: this.template.html,
-      filledVariables: filledVariables
+      filledVariables: filledVariables,
+      template: this.template,
+      business: this.selectedBusiness,
+      path: this.pagePath
     };
     this.loading = true;
     this.websiteService.generateWebsite(payload).subscribe(result => {
       this.loading = false;
       if (result.success) {
         this.notifier.success(result.msg);
-        this.router.navigate(['/website']);
+        this.authService.saveJsonInLocaLStorage(result.siteData.id, result.siteData);
+        this.authService.storeValue("selectedPageId", result.siteData.id);
+        this.router.navigate(['/website/preview'], {
+          queryParams: {
+            pageId: result.siteData.id,
+            templateId: this.templateId,
+            businessId: this.businessId
+          }
+        });
       } else {
-        this.notifier.error(result.msg);
+        this.notifier.error(result.msg || "Error occured");
       }
     });
   }

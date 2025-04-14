@@ -22,15 +22,15 @@ export class AuthGuardService implements CanActivate, CanLoad{
   	canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean{
   		let url: string = state.url
 		let loginErrorMessage = 'Insufficient permission. Please login as authorized user.'
-		if(route.data.loginErrorMessage){
-			loginErrorMessage = route.data.loginErrorMessage;
+		if(route.data['loginErrorMessage']){
+			loginErrorMessage = route.data['loginErrorMessage'];
 		}
 
-		if(route.data.isLoggedIn && route.data.permissions.length===0 && this.authenticationService.isLoggedIn.getValue()){
+		if(route.data['isLoggedIn'] && route.data['permissions'].length===0 && this.authenticationService.isLoggedIn.getValue()){
 			return true;
 		}
   		
-  		let reqdAccessList = route.data.permissions
+  		let reqdAccessList = route.data['permissions']
 	  	if(this.authenticationService.authorizeUser(reqdAccessList)){ 
 	  		return true 
 	  	}
@@ -42,7 +42,7 @@ export class AuthGuardService implements CanActivate, CanLoad{
 
   	canLoad(route: Route):boolean{
   		let url: string = `/${route.path}`;
-  		let reqdAccessList = route.data.permissions
+  		let reqdAccessList = route.data['permissions']
   		if(this.authenticationService.authorizeUser(reqdAccessList)){
   			return true
   		}

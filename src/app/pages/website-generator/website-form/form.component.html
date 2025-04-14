@@ -49,6 +49,14 @@
               </mat-option>
             </mat-select>
           </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Themes</mat-label>
+            <mat-select formControlName="theme">
+              <mat-option *ngFor="let theme of websiteThemes" [value]="theme.value">
+                {{ theme.viewValue }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
 
           <mat-form-field appearance="outline">
             <mat-label>Tone</mat-label>
@@ -102,7 +110,7 @@
           </div>
         </div>
         <!-- Theme Selection Section -->
-        <h2 class="section-title">Theme Selection</h2>
+        <h2 class="section-title">Color Selection</h2>
         <div class="theme-grid">
           <mat-card 
             *ngFor="let theme of themes" 
@@ -114,12 +122,13 @@
             <div class="theme-preview">
               <div class="theme-primary" [style.background]="theme.colors[0]"></div>
               <div class="theme-secondary" [style.background]="theme.colors[1]"></div>
+              <!-- <div class="theme-accent" [style.background]="theme.colors[2]"></div> -->
             </div>
           </mat-card>
         </div>
 
         <!-- Additional Options -->
-        <h2 class="section-title">Additional Options</h2>
+        <!-- <h2 class="section-title">Additional Options</h2>
         <div class="form-section">
           <mat-form-field appearance="outline">
             <mat-label>Layout Type</mat-label>
@@ -137,9 +146,7 @@
               Please enter a valid email
             </mat-error>
           </mat-form-field>
-
-          <mat-checkbox formControlName="includeBlog">Include Blog Section</mat-checkbox>
-        </div>
+        </div> -->
 
         <!-- Color Selection -->
         <h2 class="section-title">Color Customization</h2>
@@ -152,6 +159,14 @@
             <label>Secondary Color</label>
             <input type="color" formControlName="secondaryColor">
           </div>
+          <div class="color-picker">
+            <label>Accent Color</label>
+            <input type="color" formControlName="accentColor">
+          </div>
+          <div>
+            <button mat-raised-button color="info" (click)="generateColorUsingAI()">Generate colors</button> 
+          </div>
+          
         </div>
 
         <!-- Submit Button -->

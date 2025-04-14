@@ -297,8 +297,7 @@ export class RegisterTemplateComponent {
         return {
           name: field,
           type: this.inferType(field),
-          desc: '',
-          charLimit: 100
+          desc: ''
         };
       });
 
@@ -324,7 +323,6 @@ export class RegisterTemplateComponent {
       name,
       type: this.inferType(name),
       desc: '',
-      charLimit: 100
     }));
 
     // Step 4: Combine top-level + loop-based variables

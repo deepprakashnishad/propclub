@@ -1,4 +1,13 @@
 <div class="center-content-container">
+  <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Page Path**</mat-label>
+      <input
+        matInput
+        placeholder="Path of the page"
+        required
+        [(ngModel)]="pagePath"
+      />
+  </mat-form-field>
   <form #dynamicForm="ngForm">
     
     <ng-container *ngFor="let key of variableKeys">
@@ -6,7 +15,7 @@
         
         <!-- Text Input -->
         <mat-form-field *ngSwitchCase="'text'" appearance="fill" class="full-width">
-          <mat-label>{{ variables[key].label }}</mat-label>
+          <mat-label>{{ variables[key].label || variables[key].name }}</mat-label>
           <input
             matInput
             [(ngModel)]="variables[key].value"
@@ -17,7 +26,7 @@
 
         <!-- Text Input -->
         <mat-form-field *ngSwitchCase="'string'" appearance="fill" class="full-width">
-          <mat-label>{{ variables[key].label }}</mat-label>
+          <mat-label>{{ variables[key].label || variables[key].name }}</mat-label>
           <input
             matInput
             [(ngModel)]="variables[key].value"
@@ -28,7 +37,7 @@
 
         <!-- Textarea -->
         <mat-form-field *ngSwitchCase="'textarea'" appearance="fill" class="full-width">
-          <mat-label>{{ variables[key].label }}</mat-label>
+          <mat-label>{{ variables[key].label || variables[key].name }}</mat-label>
           <textarea
             matInput
             [(ngModel)]="variables[key].value"

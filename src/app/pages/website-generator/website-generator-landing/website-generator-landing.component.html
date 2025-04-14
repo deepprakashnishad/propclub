@@ -3,7 +3,7 @@
     <mat-label>Select Business</mat-label> 
     <mat-select [(ngModel)]="selectedBusinessId" name="businessId" required> 
       <mat-option *ngFor="let b of businesses" [value]="b.id">
-        {{ b.bn }} ({{ b.sd }})
+        {{ b.bn }} {{ b.sd? (b.sd):"" }}
       </mat-option> 
     </mat-select> 
   </mat-form-field>

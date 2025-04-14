@@ -6,6 +6,7 @@ import {Router, RoutesRecognized, ActivatedRoute} from '@angular/router';
 import { MaterialModules } from './../../../../material.module';
 import { WebsiteGeneratorService } from './../website-generator.service';
 import { NotifierService } from './../../../services/notifier.service';
+import { AuthenticationService } from './../../../services/auth-services/authentication.service';
 import { SharedModule } from '../../../shared.module';
 import { WebsiteTemplate } from './../website-template';
 
@@ -97,7 +98,8 @@ export class TemplateListComponent implements OnInit {
 		private notifier: NotifierService,
 		private router: Router,
 		private activatedRoute: ActivatedRoute,
-		private websiteService: WebsiteGeneratorService
+		private websiteService: WebsiteGeneratorService,
+		private authService: AuthenticationService
 	) {
 		
 	}
@@ -179,11 +181,12 @@ export class TemplateListComponent implements OnInit {
 	}
 
 	onGenerate(ele: any) {
-	  this.router.navigate(['/website/generate-from-template'], {
-	  	queryParams: {
-	  		"businessId": this.businessId,
-	  		"templateId": ele.id
-	  	}
-	  });
+		this.authService.saveJsonInLocaLStorage("selectedTemplate", ele);
+	  	this.router.navigate(['/website/generate-from-template'], {
+		  	queryParams: {
+		  		"businessId": this.businessId,
+		  		"templateId": ele.id
+		  	}
+	  	});
 	}
 }

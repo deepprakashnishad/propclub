@@ -39,6 +39,7 @@
               "@angular/material/prebuilt-themes/rose-red.css",
               "node_modules/ngx-owl-carousel-o/lib/styles/prebuilt-themes/owl.carousel.min.css",
               "node_modules/ngx-owl-carousel-o/lib/styles/prebuilt-themes/owl.theme.default.min.css",
+              "node_modules/monaco-editor/min/vs/editor/editor.main.css",
               "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css",
               "src/styles.scss"
             ],

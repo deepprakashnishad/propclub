@@ -1,10 +1,14 @@
-import { Component, OnInit, inject, ViewChild, ElementRef, Renderer2 } from '@angular/core'; 
+import { Component, OnInit, AfterViewInit, inject, ViewChild, ElementRef, Renderer2 } from '@angular/core'; 
 import { CommonModule } from '@angular/common'; 
 import { MaterialModules } from '../../../../material.module';
 import Handlebars from 'handlebars';
+import { ActivatedRoute } from '@angular/router';
+import { AuthenticationService } from './../../../services/auth-services/authentication.service';
+import { NotifierService } from './../../../services/notifier.service';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-
-const rawTemplate: string = `
+import { WebsiteGeneratorService } from './../website-generator.service';
+import { WebsiteTemplate } from './../website-template';
+/*const rawTemplate: string = `
   <!DOCTYPE html>\n
   <html lang=\"en\">\n
   <head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Deep Prakash Nishad - An expert solution technical architect.</title>\n  <link href=\"https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css\" rel=\"stylesheet\">\n</head>\n
@@ -34,38 +38,99 @@ const data: any = {
 	      "Working with Deep Prakash Nishad was a game-changer for our project. His expertise and dedication made all the difference.",
 	      "Deep Prakash Nishad truly understands the intricacies of technical architecture. I highly recommend his services."
 	    ]
-    };
+    };*/
 @Component({ 
   selector: 'app-web-page-preview', 
   standalone: true, 
-  imports: [CommonModule, MaterialModules], 
+  imports: [CommonModule, MaterialModules, HtmlEditorPreviewComponent], 
   templateUrl: './web-page-preview.component.html', 
   styleUrls: [] 
 }) 
-export class WebPagePreviewComponent implements OnInit { 
+export class WebPagePreviewComponent implements OnInit, AfterViewInit { 
   previewHtml: SafeHtml;
   sanitizer = inject(DomSanitizer);
   renderer = inject(Renderer2);
   editedValues: any = {};
   mediaUrlInputs: {[key: string]: string} = {};
+  rawTemplate: any;
+  data: any;
+  templateId: string;
+  contentId: string;
+  websiteService: WebsiteGeneratorService = inject(WebsiteGeneratorService);
+  notifier: NotifierService = inject(NotifierService);
+  @ViewChild('previewContainer', { static: false }) previewContainer!: ElementRef;
 
-  @ViewChild('previewContainer') previewContainer!: ElementRef;
+  constructor(
+    private route: ActivatedRoute,
+    private authService: AuthenticationService
+  ){}
 
   
   ngOnInit() {
-    const compiledTemplate = Handlebars.compile(rawTemplate);
-    let htmlWithValues = compiledTemplate(data);
-    let result = this.injectEditableAttributes(htmlWithValues, data);
-    this.previewHtml = this.sanitizer.bypassSecurityTrustHtml(result);
+    this.route.queryParams.subscribe((params) => {
+      const templateId = params['templateId']; // Get Template ID from route
+      const businessId = params['businessId']; // Get Template ID from route
+      this.fetchFromLocal(templateId, businessId);
+    });
+  }
+
+  ngAfterViewInit() {
+    setTimeout(() => {
+      const elements = this.previewContainer.nativeElement.querySelectorAll('[data-editable]');
+      elements.forEach(el => el.setAttribute('contenteditable', 'true'));
+    }, 0);
+    this.setupEventListeners();
+  }
+
+  fetchFromLocal(templateId, businessId){
+    this.rawTemplate = this.authService.getTokenOrOtherStoredData("selectedTemplate", "json");
+    this.data = this.authService.getTokenOrOtherStoredData("siteContent", "json");
+    this.initializeHtml();
+    if(!this.rawTemplate){
+      this.fetchTemplate(templateId);
+    }
+
+    if(!this.data){
+      this.fetchData(templateId, businessId); 
+    }
+  }
+
+  fetchData(templateId, businessId){
+    this.websiteService.getGeneratedContent(businessId, templateId).subscribe(result => {
+      if(result.success){
+        this.data = result.siteData.content;
+        this.authService.storeValue("siteContent", result.siteData.content, "LOCAL_STORAGE","json");
+        this.initializeHtml();
+      }else{
+        this.notifier.error(result.msg);
+      }
+    });
+  }
+
+  fetchTemplate(templateId) {
+    this.websiteService.getTemplate(templateId).subscribe(result => {
+      if(result.success){
+        this.rawTemplate = result.template;
+        this.authService.storeValue("selectedTemplate", result.template, "LOCAL_STORAGE","json");
+        this.initializeHtml();
+      }else{
+        this.notifier.error(result.msg);
+      }
+    });  
+  }
+
+  initializeHtml(){
+    if(this.rawTemplate && this.data){
+      const compiledTemplate = Handlebars.compile(this.rawTemplate.html);
+      let htmlWithValues = compiledTemplate(this.data);
+      let result = this.injectEditableAttributes(htmlWithValues, JSON.stringify(this.data));
+      this.previewHtml = this.sanitizer.bypassSecurityTrustHtml(result);
+    }
   }
 
   updateSite(){
     console.log(this.editedValues);
     console.log(this.mediaUrlInputs);
-  }
-
-  ngAfterViewInit() {
-    this.setupEventListeners();
   }
 
   setupEventListeners() {

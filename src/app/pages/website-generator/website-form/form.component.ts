@@ -1,6 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, FormsModule } from '@angular/forms';
+import { AuthenticationService } from './../../../services/auth-services/authentication.service';
+import { Router } from '@angular/router';
+import { NotifierService } from './../../../services/notifier.service';
 import { WebsiteGeneratorService } from '../website-generator.service';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -36,17 +39,28 @@ export class FormComponent {
   audience: string;
   websiteForm = this.fb.group({
     businessName: ['', [Validators.required, Validators.minLength(3)]],
-    // subdomain: ['', [Validators.pattern(/^[a-z0-9-]+$/)]],
     tagline: ['', Validators.maxLength(100)],
     category: ['business', Validators.required],
     tone: ['friendly', Validators.required],
+    theme: ['minimalist', Validators.required],
     audience: [],
     primaryColor: ['#3f51b5'],
     secondaryColor: ['#ff4081'],
-    layoutType: ['standard'],
-    includeBlog: [false],
-    contactEmail: ['', Validators.email]
+    accentColor: ['#ff4081'],
+    // layoutType: ['standard'],
+    // contactEmail: ['', Validators.email]
   });
+
+  websiteThemes: any = [
+    {value: "minimalist", viewValue: "Minimalist"},
+    {value: "ecommerce", viewValue: "Ecommerce"},
+    {value: "portfolio", viewValue: "Portfolio"},
+    {value: "blog", viewValue: "Blog"},
+    {value: "fashion_beauty", viewValue: "Fashion and beauty"},
+    {value: "news_business", viewValue: "News and business"},
+    {value: "sports_wellness", viewValue: "Sports and wellness"},
+    {value: "podcast", viewValue: "Podcast"},
+  ];
 
   themes: any[] = [
     { id: 'material-light', name: 'Material Light', colors: ['#3f51b5', '#ff4081'] },
@@ -82,13 +96,19 @@ export class FormComponent {
   customAudienceEnabled:boolean = false;
   customAudience: string;
 
-  constructor(private builderService: WebsiteGeneratorService) {}
+  constructor(
+    private builderService: WebsiteGeneratorService,
+    private authService: AuthenticationService,
+    private notifier: NotifierService,
+    private router: Router
+  ) {}
 
   selectTheme(theme: any) {
     this.selectedTheme = theme;
     this.websiteForm.patchValue({
       primaryColor: theme.colors[0],
-      secondaryColor: theme.colors[1]
+      secondaryColor: theme.colors[1],
+      accentColor: theme.colors[2]
     });
   }
 
@@ -107,12 +127,22 @@ export class FormComponent {
 
     formData['audience'] = this.audience;
     
-    this.builderService.generateWebsiteContent(formData).subscribe({
+    this.builderService.createBusiness(formData).subscribe({
       next: (response) => {
         this.isLoading = false;
+        if(response.success){
+          this.notifier.success("Website created successfully");
+          this.authService.saveJsonInLocaLStorage("selected-site", response.data);
+          this.router.navigate(['/website/list-template'], {
+            queryParams: {businessId: response.data.id}
+          })
+        }else{
+          this.notifier.error(response.msg);
+        }
       },
       error: (err) => {
         console.error('Error generating website:', err);
+        this.notifier.error("Error generating website");
         this.isLoading = false;
       }
     });
@@ -132,5 +162,14 @@ export class FormComponent {
 
   get contactEmail() {
     return this.websiteForm.get('contactEmail');
+  }
+
+  generateColorUsingAI(){
+    var colorScheme = this.builderService.generateColorScheme(this.websiteForm.get('primaryColor').value);
+    this.websiteForm.patchValue({
+      primaryColor: colorScheme.primary,
+      secondaryColor: colorScheme.secondary,
+      accentColor: colorScheme.accent
+    });
   }
 }

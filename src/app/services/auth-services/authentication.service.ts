@@ -64,30 +64,6 @@ export class AuthenticationService {
       }
   }
 
-  getTokenOrOtherStoredData(key='token') {
-    try{
-      if (this.window && this.window.sessionStorage.getItem(key)) {
-        return this.window.sessionStorage.getItem(key);
-      } else if (this.window && this.window.localStorage.getItem(key)) {
-        /*let data = {
-          token  : this.windowRef.this.window.localStorage.getItem('token'),
-          name : this.windowRef.this.window.localStorage.getItem('name'),
-          mobile : this.windowRef.this.window.localStorage.getItem('mobile'),
-          email : this.windowRef.this.window.localStorage.getItem('email'),
-          role : this.windowRef.this.window.localStorage.getItem('role'),
-          permissions : this.windowRef.this.window.localStorage.getItem('permissions')
-        }*/
-        // this.storeLocalData(data, "SESSION_STORAGE")
-        return this.window.localStorage.getItem(key);
-      } else {
-        return '';
-      }
-    }catch(error){
-      console.log(error);
-    }
-    return '';
-  }
-
   signup(registrationData): Observable<AuthResponse> {
   	const mRegistrationData = {
   		n: registrationData.name,
@@ -183,14 +159,44 @@ export class AuthenticationService {
     this.isLoggedIn.next(false);
   }
 
-  storeValue(key, value, storageType): void{
-    if(storageType === "LOCAL_STORAGE"){
-      this.window.localStorage.setItem(key, value);
-    }else if(storageType === "SESSION_STORAGE"){
-      this.window.sessionStorage.setItem(key, value);
-    }else{
-      this.window.localStorage.setItem(key, value);
-      this.window.sessionStorage.setItem(key, value);
+  getTokenOrOtherStoredData(key='token', outType='string') {
+    try{
+      var value;
+      if(this.window!==undefined){
+        if (this.window.sessionStorage.getItem(key)) {
+          value = this.window.sessionStorage.getItem(key);
+        } else if (this.window.localStorage.getItem(key)) {
+          value = this.window.localStorage.getItem(key);
+        }
+      }
+      if(value && outType==="json"){
+        return JSON.parse(value);
+      }else if(value && outType==="string"){
+        return value;
+      }
+      return '';
+    }catch(ex){
+      console.log(ex);
+    }
+  }
+
+  saveJsonInLocaLStorage(key, value){
+    this.storeValue(key, value, "LOCAL_STORAGE", "json");
+  }
+
+  storeValue(key, value, storageType="LOCAL_STORAGE", inType="string"): void{
+    if(this.window){
+      if(inType==="json"){
+        value = JSON.stringify(value);
+      }
+      if(storageType === "LOCAL_STORAGE"){
+        this.window.localStorage.setItem(key, value);
+      }else if(storageType === "SESSION_STORAGE"){
+        this.window.sessionStorage.setItem(key, value);
+      }else{
+        this.window.localStorage.setItem(key, value);
+        this.window.sessionStorage.setItem(key, value);
+      }
     }
   }
 

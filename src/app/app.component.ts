@@ -8,7 +8,14 @@ import { NotifierComponent } from './components/notifier/notifier.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavbarComponent, FooterComponent, NotifierComponent, TranslateModule],
+  standalone: true,
+  imports: [
+    RouterOutlet, 
+    NavbarComponent, 
+    FooterComponent, 
+    NotifierComponent,
+    TranslateModule
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

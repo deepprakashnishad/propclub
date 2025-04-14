@@ -25,7 +25,7 @@
 
       <mat-form-field appearance="fill" class="half-width" *ngIf="variable.type !== 'array'">
         <mat-label>Special Instruction</mat-label>
-        <input matInput type="number" [(ngModel)]="variable.constraints" />
+        <input matInput type="text" [(ngModel)]="variable.constraints" />
       </mat-form-field>
 
       <mat-form-field appearance="fill" class="half-width" *ngIf="variable.type === 'array'">

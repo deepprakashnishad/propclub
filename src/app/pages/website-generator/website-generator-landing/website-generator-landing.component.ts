@@ -4,12 +4,11 @@ import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
 import { WebsiteGeneratorService } from '../website-generator.service';
 import { NotifierService } from './../../../services/notifier.service';
+import { AuthenticationService } from './../../../services/auth-services/authentication.service';
 import { SharedModule } from '../../../shared.module';
 import { MaterialModules } from './../../../../material.module';
 import { WebsiteTemplate } from './../website-template';
 import { Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog'; 
-import { CreateBusinessDialogComponent } from './../create-business-dialog/create-business-dialog.component';
 
 @Component({
   selector: 'app-website-generator-landing',
@@ -38,7 +37,7 @@ export class WebsiteGeneratorLandingComponent implements OnInit {
     private notifier: NotifierService,
     private router: Router,
     private activatedRoute: ActivatedRoute,
-    private dialog: MatDialog
+    private authService: AuthenticationService
   ) {
     this.form = this.fb.group({});
   }
@@ -52,7 +51,7 @@ export class WebsiteGeneratorLandingComponent implements OnInit {
       if (res.success && res.data.length>0) {
       	this.businesses = res.data;
       }else{
-      	this.router.navigate(["/website/create-business"], {
+      	this.router.navigate(["/website/landing"], {
           queryParams: {
             redirectTo: '/website/list-template'
           }
@@ -62,22 +61,17 @@ export class WebsiteGeneratorLandingComponent implements OnInit {
   }  
 
   openCreateBusinessDialog() { 
-    this.router.navigate(["/website/create-business"], {
+    this.router.navigate(["/website/landing"], {
       queryParams: {
         redirectTo: '/website/list-template'
       }
     });
-    /*const dialogRef = this.dialog.open(CreateBusinessDialogComponent, { width: '400px' });
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result?.success) {
-        this.fetchBusinesses();
-        this.selectedBusinessId = result.data.id;
-        // this.selectedBusiness = result.data;
-      }
-    });*/
   }  
 
   gotoTemplateSelection(){
+    const selectedBusiness = this.businesses.find(ele=>ele.id===this.selectedBusinessId);
+    console.log(selectedBusiness);
+    this.authService.saveJsonInLocaLStorage("selected-site", selectedBusiness);
     this.router.navigate([`/website/list-template`], {queryParams: {businessId: this.selectedBusinessId}});
   }
 }
