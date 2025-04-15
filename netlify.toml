@@ -1,7 +1,11 @@
-[context.deploy-preview]
-  command = "npm run build:staging"
-  publish = "dist/propclub-staging"
+[build]
+  command = "npm run build"
+  publish = "dist/propclub"
 
 [context.production]
-  command = "npm run build:prod"
-  publish = "dist/propclub-prod"
+  command = "echo 'Building for production' && npm run build:prod"
+  publish = "dist/propclub-prod/browser"
+
+[context.deploy-preview]
+  command = "echo 'Building for deploy-preview' && npm run build:staging"
+  publish = "dist/propclub-staging/browser"
