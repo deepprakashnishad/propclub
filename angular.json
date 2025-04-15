@@ -60,6 +60,7 @@
                   "with": "src/environments/environment.staging.ts"
                 }
               ],
+              "outputPath": "dist/propclub-staging",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -74,6 +75,7 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
+              "outputPath": "dist/propclub-prod",
               "budgets": [
                 {
                   "type": "initial",
