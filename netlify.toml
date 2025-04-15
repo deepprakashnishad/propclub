@@ -1,2 +1,7 @@
-[build]
-  command = "bash ./scripts/netlify-build.sh"
+[context.deploy-preview]
+  command = "npm run build:staging"
+  publish = "dist/propclub-staging"
+
+[context.production]
+  command = "npm run build:prod"
+  publish = "dist/propclub-prod"
