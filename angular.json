@@ -53,6 +53,20 @@
             }*/
           },
           "configurations": {
+            "staging": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.staging.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+            },
             "production": {
               "fileReplacements": [
                 {
@@ -92,6 +106,10 @@
             "production": {
               "buildTarget": "propclub:build:production",
               "proxyConfig": "./proxy-prod.conf.json"
+            },
+            "staging": {
+              "buildTarget": "propclub:build:staging",
+              "proxyConfig": "./proxy-staging.conf.json"
             },
             "development": {
               "buildTarget": "propclub:build:development",
