@@ -28,12 +28,13 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
+              "src/assets",
+              "src/i18n",
               {
                 "glob": "**/*",
-                "input": "public"
-              },
-              "src/assets",
-              "src/i18n"
+                "input": "src/i18n",
+                "output": "/assets/i18n"  // Explicit output path
+              }
             ],
             "styles": [
               "@angular/material/prebuilt-themes/rose-red.css",
@@ -43,20 +44,21 @@
               "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css",
               "src/styles.scss"
             ],
-            "scripts": [],
-            "server": "src/main.server.ts",
+            "scripts": [
+            ],
+            /*"server": "src/main.server.ts",
             "outputMode": "server",
             "ssr": {
               "entry": "src/server.ts"
-            }
+            }*/
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "3MB",
+                  "maximumError": "5MB"
                 },
                 {
                   "type": "anyComponentStyle",

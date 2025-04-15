@@ -12,6 +12,7 @@ import { WebsiteTemplate } from './../website-template';
 
 @Component({ 
 	selector: 'app-template-list', 
+	standalone: true,
 	imports: [MaterialModules, SharedModule],
 	templateUrl: './template-list.component.html', 
 	styleUrls: ['./template-list.component.scss'] 

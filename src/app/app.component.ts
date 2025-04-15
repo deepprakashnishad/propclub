@@ -1,7 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject, Injector } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import {TranslateModule} from "@ngx-translate/core";   // <--- standalone only
-import {TranslateService} from "@ngx-translate/core";
 import { NavbarComponent } from './website/navbar/navbar.component';
 import { FooterComponent } from './website/footer/footer.component';
 import { NotifierComponent } from './components/notifier/notifier.component';
@@ -13,8 +11,7 @@ import { NotifierComponent } from './components/notifier/notifier.component';
     RouterOutlet, 
     NavbarComponent, 
     FooterComponent, 
-    NotifierComponent,
-    TranslateModule
+    NotifierComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
@@ -22,10 +19,7 @@ import { NotifierComponent } from './components/notifier/notifier.component';
 export class AppComponent {
   title = 'propclub';
 
-  constructor(private translate: TranslateService) {
-    this.translate.addLangs(['hi', 'en']);
-    this.translate.setDefaultLang('en');
-    this.translate.use('en');
+  constructor() {
   }
 }
 

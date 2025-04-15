@@ -12,6 +12,7 @@ import { AuthenticationService } from './../../../services/auth-services/authent
 
 @Component({
   selector: 'app-generate-from-template',
+  standalone: true,
   imports: [MaterialModules, SharedModule, ReactiveFormsModule],
   templateUrl: './generate-from-template.component.html',
   styleUrls: ['./generate-from-template.component.scss']

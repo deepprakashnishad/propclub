@@ -3,7 +3,7 @@ import { environment } from './../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { retry, catchError } from 'rxjs/operators';
-import { NotifierService } from './notifier.service';
+// import { NotifierService } from './notifier.service';
 import { BehaviorSubject } from 'rxjs';
 import { IsBackgroundRequestHeader } from '../my-constants';
 
@@ -16,7 +16,7 @@ export class GeneralService {
   private tagUrl: string;
   private storeUrl: string;
 
-  private notifier = inject(NotifierService);
+  // private notifier = inject(NotifierService);
 
   selectedLanguage: BehaviorSubject<string> = new BehaviorSubject<string>("en");
 
@@ -141,7 +141,7 @@ export class GeneralService {
         return throwError('Unable to submit request. Please check your internet connection.');
       } else {
         if(error['msg']){
-          this.notifier.error(error['msg']);
+          // this.notifier.error(error['msg']);
         }
         return throwError(error);
       }

@@ -16,13 +16,6 @@ export const AuthInterceptor: HttpInterceptorFn = (req: HttpRequest<any>, next: 
 
   // Get the auth token from the service.
   const authToken = authenticationService.getTokenOrOtherStoredData();
-  /*if (!authToken) {
-    console.log("Name: ", authenticationService.getTokenOrOtherStoredData("name"));
-    console.log("Mobile: ", authenticationService.getTokenOrOtherStoredData("mobile"));
-    console.log("Email: ", authenticationService.getTokenOrOtherStoredData("email"));
-    console.log("Token: ", authenticationService.getTokenOrOtherStoredData("token"));
-    console.log("TAC: ", authenticationService.getTokenOrOtherStoredData("tac"));
-  }*/
 
   // Clone the request and append the Authorization header
   const authReq = req.clone({

@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-website-generator-landing',
+  standalone: true,
   imports: [MaterialModules, SharedModule, ReactiveFormsModule],
   templateUrl: './website-generator-landing.component.html',
   styleUrls: ['./website-generator-landing.component.scss']

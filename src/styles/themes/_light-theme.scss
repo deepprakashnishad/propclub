@@ -12,7 +12,7 @@ $light-theme: mat.m2-define-light-theme((
 ));
 
 .light-theme {
-  @include mat.all-component-themes($light-theme);
   background-color: #f4f4f4;
   color: #333;
+  @include mat.all-component-themes($light-theme);
 }

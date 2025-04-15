@@ -13,6 +13,7 @@ import { HttpClient } from '@angular/common/http';
 
 @Component({
   imports: [CommonModule],
+  standalone: true,
   selector: 'app-firestorage-uploader',
   templateUrl: './firestorage-uploader.component.html',
   styleUrls: ['./firestorage-uploader.component.scss']

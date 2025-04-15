@@ -17,6 +17,8 @@ const httpOptions = {
   })
 };
 
+const isBrowser = typeof window !== 'undefined';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,12 +30,12 @@ export class AuthenticationService {
   signupUrl: string;
   private requestPasswordResetCodeUrl: string;
   isLoggedIn: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private http: HttpClient = inject(HttpClient);
+  private router: Router = inject(Router);
+  private notifier = inject(NotifierService);
+  private window: Window|undefined = inject(WINDOW);
 
   constructor(
-  	private http: HttpClient,
-    private router: Router,
-    private notifier: NotifierService,
-    @Inject(WINDOW) private window: Window | undefined
   ) {
   	this.loginUrl = environment.baseurl+'/UserLogin/login';
     this.signupUrl = environment.baseurl + '/UserLogin';
@@ -201,6 +203,9 @@ export class AuthenticationService {
   }
 
   storeLocalData(data: any, storageType): void {
+    if(!this.window){
+      return;
+    }
     if (storageType === "LOCAL_STORAGE") {
       if(data.token){
         this.window.localStorage.setItem('token', data.token );
