@@ -1,6 +1,7 @@
 export const environment = {
-  appName: "Good Act",
+  appName: "FlipNetPro",
   production: true,
+  defaultContact: "+91-78808-73187",
   slotPrice: 250,
   maxPermittedSlot: 1000,
   maxPermittedAmt: 1000000,

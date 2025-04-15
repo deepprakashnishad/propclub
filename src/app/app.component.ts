@@ -18,7 +18,6 @@ import { NotifierComponent } from './components/notifier/notifier.component';
 })
 export class AppComponent {
   title = 'propclub';
-
   constructor() {
   }
 }
