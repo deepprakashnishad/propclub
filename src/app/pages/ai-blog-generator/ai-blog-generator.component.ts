@@ -39,6 +39,7 @@ export class AiBlogGeneratorComponent implements OnInit {
   tone: string;
   writingStyle: string;
   goal: string;
+  theme: string;
 
   constructor(
     @Inject(DOCUMENT) private document: Document,
@@ -49,12 +50,12 @@ export class AiBlogGeneratorComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.fetchUserTheme();
+    // this.fetchUserTheme();
     this.fetchBlogPosts();
     this.setSEO();
   }
 
-  fetchUserTheme() {
+  /*fetchUserTheme() {
     this.http.get<{ theme: string }>(this.apiUrl).subscribe(
       (response) => {
         if (response.theme) {
@@ -64,13 +65,7 @@ export class AiBlogGeneratorComponent implements OnInit {
       },
       (error) => console.error('Error fetching theme:', error)
     );
-  }
-
-  applyTheme(theme: string) {
-    this.selectedTheme = theme;
-    this.document.body.className = theme;
-    this.saveUserTheme(theme);
-  }
+  }*/
 
   applySelection(event: string, type: string){
     if(type==="goal"){
@@ -138,30 +133,6 @@ export class AiBlogGeneratorComponent implements OnInit {
   }
 
   addNewPost() {
-    const newTitle = prompt('Enter Post Title:');
-    const newContent = prompt('Enter Post Content:');
-
-    if (newTitle && newContent) {
-      const newPost = { 
-        title: newTitle, 
-        content: newContent,
-        goal: this.selectedGoal,
-        niche: this.selectedNiche,
-        writingStyle: this.selectedWritingStyle,
-        tone: this.selectedTone 
-      };
-
-      this.http.post(this.postsApiUrl, newPost).subscribe(
-        (response: any) => {
-          this.blogPosts.unshift(response); // Add new post at the top
-          console.log('Post added successfully');
-        },
-        (error) => console.error('Error adding post:', error)
-      );
-    }
-  }
-
-  generatePost() {
     const topic = prompt('Enter a topic for AI to generate a post:');
 
     if (topic) {
@@ -185,6 +156,27 @@ export class AiBlogGeneratorComponent implements OnInit {
         (error) => console.error('Error generating post:', error)
       );
     }
+  }
+
+  generatePost() {
+    const data = { 
+      goal: this.selectedGoal,
+      niche: this.selectedNiche,
+      writingStyle: this.selectedWritingStyle,
+      tone: this.selectedTone 
+    };
+    this.http.post(`${this.postsApiUrl}/auto-generate`, data).subscribe(
+      (response: any) => {
+        if (response && response.title && response.content) {
+          this.blogPosts.unshift(response); // Add AI-generated post to the list
+          this.notifier.success("Blog has been generated successfully");
+          console.log('AI-generated post added successfully');
+        } else {
+          console.error('Invalid AI response:', response);
+        }
+      },
+      (error) => console.error('Error generating post:', error)
+    );
   }
 
   viewPost(post: any) {
