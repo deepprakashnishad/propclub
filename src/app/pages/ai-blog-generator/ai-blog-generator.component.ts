@@ -167,11 +167,12 @@ export class AiBlogGeneratorComponent implements OnInit {
     };
     this.http.post(`${this.postsApiUrl}/auto-generate`, data).subscribe(
       (response: any) => {
-        if (response && response.title && response.content) {
-          this.blogPosts.unshift(response); // Add AI-generated post to the list
+        if (response.success) {
+          this.blogPosts.unshift(response.data); // Add AI-generated post to the list
           this.notifier.success("Blog has been generated successfully");
           console.log('AI-generated post added successfully');
         } else {
+          this.notifier.error("Failed to generate blog");
           console.error('Invalid AI response:', response);
         }
       },
