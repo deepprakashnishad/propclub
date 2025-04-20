@@ -21,6 +21,7 @@ export class Property{
 	sp: number; // Selling Price
 	cs: string; //Construction Status
 	assets: any;
+	createdBy: string;
 
 	constructor(){
 		this.pt = "Apartment";

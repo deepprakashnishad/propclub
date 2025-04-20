@@ -1,10 +1,39 @@
 <div>
 	<mat-form-field class="full-width">
+	  <mat-label>Pincode</mat-label>
+	  <input matInput placeholder="Pincode" type="text"
+	         [(ngModel)]="address.pc"
+	         (change)="getPincodeDetail()"
+	         (keydown.enter)="getPincodeDetail()"/>
+
+	  <ng-container matSuffix>
+	    <ng-container *ngIf="!isLoading; else loadingTemplate">
+	      <button mat-icon-button color="primary" (click)="getPincodeDetail()">
+	        <mat-icon>refresh</mat-icon>
+	      </button>
+	    </ng-container>
+	    <ng-template #loadingTemplate>
+	      <mat-progress-spinner
+	        diameter="24"
+	        mode="indeterminate"
+	        color="primary"
+	        style="margin-right: 8px;"
+	        [strokeWidth]="3">
+	      </mat-progress-spinner>
+	    </ng-template>
+	  </ng-container>
+	</mat-form-field>
+
+	<!-- <mat-form-field class="full-width">
   		<mat-label>Pincode</mat-label>
   		<input matInput placeholder="Pincode" type="text" [(ngModel)]="address.pc" (change)="getPincodeDetail()" (keydown.enter)="getPincodeDetail()"/>
-  		<button matSuffix mat-icon-button color="accent" (click)=getPincodeDetail()><mat-icon>refresh</mat-icon></button>
-  	</mat-form-field>
+  		<button matSuffix mat-icon-button color="primary" (click)=getPincodeDetail()><mat-icon>refresh</mat-icon></button>
+  	</mat-form-field> -->
   	<app-autocomplete-with-add [enableAdd]="false" [items]="availableAreas" [label]="'Area'" [selectedItem]="area" (tagSelected)="areaUpdated($event)" class="full-width"></app-autocomplete-with-add>
-  	<h5>{{address.ci}}, {{address.s}}, {{address.c}}</h5>
+  	<h5 *ngIf="address.ci || address.s">
+  		<span *ngIf="address.ci">{{address.ci}}, </span>
+  		<span *ngIf="address.s">{{address.s}}, </span>
+  		<span> {{address.c}}</span>
+  	</h5>
   	<!-- <app-location-coordinates [lngLat]="latLng" (locationSelected)="locationSelected($event, 'coordinates')" [autoFetch]="true"></app-location-coordinates>	 -->
 </div>

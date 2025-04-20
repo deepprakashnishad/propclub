@@ -1,0 +1,31 @@
+.dialog-container {
+  position: relative;
+  text-align: center;
+
+  .dialog-image {
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    margin: auto;
+  }
+
+  button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .close-btn {
+    top: 10px;
+    right: 10px;
+    transform: none;
+  }
+
+  button:nth-child(2) {
+    left: 10px;
+  }
+
+  button:nth-child(3) {
+    right: 10px;
+  }
+}

@@ -11,7 +11,5 @@ export class TranslateHttpLoader implements TranslateLoader {
 }
 
 export function HttpLoaderFactory(http: HttpClient): TranslateLoader {
-  console.log('HttpLoaderFactory invoked!');
-
   return new TranslateHttpLoader(http);
 }

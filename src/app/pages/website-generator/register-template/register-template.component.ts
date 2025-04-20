@@ -27,6 +27,10 @@ export class RegisterTemplateComponent {
 
   @ViewChild('previewIframe') iframeRef!: ElementRef<HTMLIFrameElement>;
 
+  pages = [
+    "index", "about-us", "contact-us", "catalog", "services", "landing_page", "single_page_application"
+  ]
+
   websiteCategories = [
     {
       value: 'resume_portfolio',
@@ -143,6 +147,19 @@ export class RegisterTemplateComponent {
     }
   ];
 
+  tones = [
+    { value: 'friendly', viewValue: 'Friendly' },
+    { value: 'professional', viewValue: 'Professional' },
+    { value: 'bold', viewValue: 'Bold' },
+    { value: 'earty_serene', viewValue: 'Earthy & Serene' }
+  ];
+
+  layoutTypes = [
+    { value: 'standard', viewValue: 'Standard' },
+    { value: 'centered', viewValue: 'Centered' },
+    { value: 'full-width', viewValue: 'Full Width' }
+  ];
+
   constructor(
     private http: HttpClient,
     private route: ActivatedRoute,
@@ -162,6 +179,11 @@ export class RegisterTemplateComponent {
         });
       }
     });
+  }
+
+  onSelectionChange(event, type){
+    console.log(event);
+    this.template[type] = event;
   }
 
   validateTemplateData(template: {
@@ -222,6 +244,31 @@ export class RegisterTemplateComponent {
   onReset(){
     this.template = new WebsiteTemplate();
     this.updatePreview();
+  }
+
+  generateTemplateFromAI(){
+    if(!this.template.layout || !this.template.theme || !this.template.category){
+      this.notifier.error("Layout, theme and category are mandatory");
+      return;
+    }
+    const result = this.websiteService.generateTemplateFromAI({
+      audience: this.template.audience,
+      tone: this.template.tone,
+      layout: this.template.layout,
+      theme: this.template.theme,
+      pagePath: this.template.pagePath,
+      category: this.template.category,
+      name: this.template.name
+    }).subscribe(result=>{
+      console.log(result);
+      if(result.success){
+        this.notifier.success("Template creation successful");
+        this.template = WebsiteTemplate.fromJSON(result['template']);
+        this.updatePreview();
+      }else{
+        this.notifier.error("Failed to create template");
+      }
+    });
   }
 
   onSubmit() {

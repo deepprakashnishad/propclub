@@ -1,0 +1,50 @@
+.filter-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.property-list {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.property-card {
+  padding: 1rem;
+}
+
+.property-title{
+  cursor: pointer;
+}
+
+.fab-button {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 1000;
+}
+
+.property-card {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.edit-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
+.edit-button {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  z-index: 2;
+}
+
+mat-slider {
+  width: 300px;
+}

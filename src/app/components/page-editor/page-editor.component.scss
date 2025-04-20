@@ -1,0 +1,104 @@
+.editor-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 10px;
+}
+
+.editor-content {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #ccc;
+  padding: 16px;
+  font-family: Arial, sans-serif;
+  background: #fff;
+}
+
+.color-picker-panel {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.editor-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#editor-root {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid #ccc;
+  overflow: auto;
+  min-height: 400px;
+  background: white;
+}
+
+
+/*.editor-container {
+  display: flex;
+  height: calc(100vh - 50px);
+  width: 100%;
+
+  &.horizontal {
+    flex-direction: row;
+
+    .editor-pane, .gjs-frame {
+      width: 50%;
+      flex-grow: 1;
+    }
+
+    .preview-pane {
+      width: 50%;
+      flex-grow: 1;
+    }
+  }
+
+  &.vertical {
+    flex-direction: column;
+
+    .editor-pane, .gjs-frame {
+      height: 50%;
+      flex-grow: 1;
+    }
+
+    .preview-pane {
+      height: 50%;
+      flex-grow: 1;
+    }
+  }
+
+  &.editor-only {
+    flex-direction: row;
+
+    .editor-pane, .gjs-frame {
+      flex: 1 1 100%;
+      width: 100%;
+      height: 100%;
+    }
+
+    .preview-pane {
+      display: none;
+    }
+  }
+
+  &.preview-only {
+    flex-direction: row;
+
+    .editor-pane {
+      display: none;
+    }
+
+    .preview-pane, .gjs-frame {
+      flex: 1 1 100%;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .editor-pane, .preview-pane {
+    overflow: auto;
+    border: 1px solid #ccc;
+  }
+}*/

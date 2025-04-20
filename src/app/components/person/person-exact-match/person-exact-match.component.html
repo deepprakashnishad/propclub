@@ -4,15 +4,30 @@
     matInput 
     #mInput
     [matAutocomplete]="auto" 
+    autocomplete="new-password"
     type="text" 
     [formControl]="inputCntl"
     [(ngModel)]="mobileNumber" 
     (keyup)="textChanged()" 
     (keydown.enter)="fetchPersonList()">
-  <button matSuffix mat-raised-button aria-label="Search" (click)="fetchPersonList()" color="primary" fxHide.lt-md>
+  <!-- <button matSuffix mat-raised-button aria-label="Search" (click)="fetchPersonList()" color="primary" fxHide.lt-md>
     <span>{{'SEARCH' | translate}}</span><mat-icon>search</mat-icon>
-  </button>
-  <button matSuffix mat-icon-button aria-label="Search" (click)="fetchPersonList()" color="primary" fxHide.gt-sm><mat-icon>search</mat-icon></button>
+  </button> -->
+  <ng-container matSuffix>
+    <ng-container *ngIf="!isLoading; else loadingTemplate">
+      <button matSuffix mat-icon-button aria-label="Search" (click)="fetchPersonList()" color="primary" fxHide.gt-sm><mat-icon>search</mat-icon></button>
+    </ng-container>
+    <ng-template #loadingTemplate>
+      <mat-progress-spinner
+        diameter="24"
+        mode="indeterminate"
+        color="primary"
+        style="margin-right: 8px;"
+        [strokeWidth]="3">
+      </mat-progress-spinner>
+    </ng-template>
+  </ng-container>
+  
   <mat-hint class="error" *ngIf="!person.n && isMandatory">{{errorLabel}}</mat-hint>
 
   <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">

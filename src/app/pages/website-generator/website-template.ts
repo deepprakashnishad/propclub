@@ -7,10 +7,14 @@ export class WebsiteTemplate{
 	html: string;
 	variables: any;
 	assets: any;
+	audience: string;
+	tone: string;
+	layout: string;
 	tags: Array<string>;
 
 	constructor() {
 		this.tags = [];
+		this.pagePath = "index"
 		this.assets = {imgs: [], vids: []};
 	}
 
@@ -26,6 +30,10 @@ export class WebsiteTemplate{
 		template.theme = data['theme'];
 		template.category = data['category'];
 		template.tags = data['tags'];
+		template.layout = data['layout'];
+		template.tone = data['tone'];
+		template.theme = data['theme'];
+		template.audience = data['audience'];
 
 		return template;
 	}

@@ -1,0 +1,32 @@
+<!-- page-editor.component.html -->
+
+<div class="editor-wrapper">
+  <div
+    id="editor-root"
+    class="editor-content"
+    contenteditable="true"
+    [innerHTML]="editableHtml"
+    (click)="onSingleClick($event)"
+    (dblclick)="onDoubleClick($event)"
+  ></div>
+
+  <button (click)="saveContent()" mat-raised-button color="primary">Save</button>
+</div>
+
+
+
+
+
+
+<!-- <div class="layout-controls">
+  <button (click)="setLayout('horizontal')">Horizontal</button>
+  <button (click)="setLayout('vertical')">Vertical</button>
+  <button (click)="setLayout('editor-only')">Editor Only</button>
+  <button (click)="setLayout('preview-only')">Preview Only</button>
+</div>
+
+<div class="editor-container" [ngClass]="layout">
+  <div class="editor-pane" id="editor"></div>
+  <div class="preview-pane" *ngIf="htmlContent" [innerHTML]="htmlContent"></div>
+</div>
+ -->

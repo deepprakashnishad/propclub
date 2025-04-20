@@ -45,6 +45,12 @@ export class WebsiteGeneratorService {
         catchError(this.handleError('Get Website Template', null)));
   }
 
+  generateTemplateFromAI(data): Observable<any> {
+    return this.http.post<any>(`${this.websiteGeneratorUrl}/generate-template`, data)
+    .pipe(
+       catchError(this.handleError('Generate Template', null)));
+  }
+
   registerTemplate(template): Observable<any> {
     if(!template.id){
       return this.http.post<any>(`${this.websiteGeneratorUrl}/register-template`, template)
@@ -75,12 +81,20 @@ export class WebsiteGeneratorService {
        catchError(this.handleError('Generate Website', null)));
   }*/
 
-  getGeneratedContent(businessId, templateId): Observable<any> {  
-    var url=`${this.websiteGeneratorUrl}/getSiteContent?businessId=${businessId}&templateId=${templateId}`;
+  getGeneratedContent(siteId, templateId): Observable<any> {  
+    var url=`${this.websiteGeneratorUrl}/Page?siteId=${siteId}&templateId=${templateId}`;
     
     return this.http.get<any>(url)
       .pipe(
         catchError(this.handleError('Get Businesses', null)));
+  }
+
+  updateWebsitePage(data): Observable<any> {  
+    var url=`${this.websiteGeneratorUrl}/Page`;
+    
+    return this.http.put<any>(url, data)
+      .pipe(
+        catchError(this.handleError('Update web page', null)));
   }
 
   getBusiness(businessId): Observable<any> {  

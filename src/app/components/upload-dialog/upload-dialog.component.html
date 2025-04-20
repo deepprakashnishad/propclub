@@ -1,0 +1,8 @@
+<app-uploader
+  [maxAllowedFileSize]="50"
+  [uploadPath]="data.uploadPath"
+  [isMultiple]="data.isMultiple || true"
+  (imageUploaded)="assetsUploaded($event, 'images')"
+  header="Property Images"
+  [displayUploadedFiles]="true">
+</app-uploader>

@@ -190,4 +190,8 @@ export class TemplateListComponent implements OnInit {
 		  	}
 	  	});
 	}
+
+	canAddTemplate(){
+		return this.authService.authorizeUser(["UPDATE_TEMPLATE"]);
+	}
 }

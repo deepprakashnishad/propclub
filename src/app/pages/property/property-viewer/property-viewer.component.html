@@ -1,3 +1,4 @@
+<div class="center-content-container">
   <!-- Property Image Carousel -->
   <owl-carousel-o [options]="customOptions" class="full-carousel">
     <ng-container *ngFor="let img of property.assets.imgs">
@@ -70,3 +71,5 @@
       <mat-chip-option *ngFor="let place of property.nearby">{{ place }}</mat-chip-option>
     </mat-chip-listbox>
   </section>
+</div>
+  

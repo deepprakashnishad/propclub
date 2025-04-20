@@ -16,7 +16,6 @@ export const LoggingInterceptor: HttpInterceptorFn = (req: HttpRequest<any>, nex
     }),
     finalize(() => {
       const elapsed = Date.now() - started;
-      console.log(`${req.method} "${req.urlWithParams}" ${ok} in ${elapsed} ms.`);
     })
   );
 };

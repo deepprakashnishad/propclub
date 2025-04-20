@@ -55,6 +55,8 @@ export class PersonExactMatchComponent implements OnInit {
   filteredList: Observable<any[]>;
   inputCntl = new FormControl();
 
+  isLoading: boolean = false;
+
   @ViewChild('mInput') mInput: ElementRef<HTMLInputElement>;
   @ViewChild('auto') auto: MatAutocomplete;
 
@@ -113,13 +115,18 @@ export class PersonExactMatchComponent implements OnInit {
       this.notifier.error(this.translate.instant("VALID_MOBILE_PROMPT"));
       return; 
     }
+
+    this.isLoading = true;
     this.personService.fetchReferrer(`+91${this.mobileNumber}`, this.detail, this.type)
     .subscribe((person)=>{
       this.person = person;
       this.personSelected.emit({person: person, mobile: `+91${this.mobileNumber}`});
       // this.savePersonDetailsLocally(person);
+      this.isLoading = false;
     }, (err)=>{
       console.log(err);
+      this.isLoading = false;
+      this.notifier.error("Error occured.")
       this.personSelected.emit({person: undefined, mobile: `+91${this.mobileNumber}`});
     });
   }

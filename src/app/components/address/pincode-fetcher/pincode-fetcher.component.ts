@@ -28,6 +28,8 @@ export class PincodeFetcherComponent {
 
   @Input() selectedAddress: Address;
 
+  isLoading = false;
+
   pincode: string = "";
   area: string = "";
   city: string = "";
@@ -62,7 +64,7 @@ export class PincodeFetcherComponent {
     	this.notifier.error('Invalid pincode!');
       return;
     }
-    
+    this.isLoading = true;
     this.addressService.getPincodeDetail(this.address.pc).subscribe(result=>{
      if(result[0]['Status']==='Success'){
        var postOffices: Array<PostOffice> = result[0]['PostOffice'];
@@ -73,6 +75,7 @@ export class PincodeFetcherComponent {
 
        this.availableAreas = postOffices.map(ele=>ele.Name)
      }
+     this.isLoading = false;
     });
   }
 

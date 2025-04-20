@@ -1,7 +1,3 @@
-[build]
-  command = "npm run build"
-  publish = "dist/propclub"
-
 [context.production]
   command = "echo 'Building for production' && npm run build:prod"
   publish = "dist/propclub-prod/browser"

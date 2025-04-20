@@ -11,8 +11,8 @@
 
 .navbar-title {
   font-family: 'Montserrat', sans-serif;
-  font-weight: 700; /* Bold */
-  font-size: 4vw;
+  font-weight: bold; /* Bold */
+  font-size: 2vw;
   letter-spacing: 1px;
   font-style: italic;
 }
@@ -81,7 +81,7 @@
 }
 
 .web-nav-menu{
-  font-size: 1.5vw;
+  font-size: 1.2vw;
 }
 
 .version{
@@ -155,7 +155,7 @@ a{
   top: 20%;
 
   button{
-      color: white;
+    color: white;
     text-align: left;
     padding: 0;
   }

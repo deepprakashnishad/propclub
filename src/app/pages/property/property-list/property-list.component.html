@@ -1,0 +1,80 @@
+<div class="center-content-container pt-12">
+  <div class="filter-section">
+    <mat-form-field appearance="outline">
+      <mat-label>Search (City/Locality)</mat-label>
+      <input matInput placeholder="Search" [formControl]="searchControl">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Property Type</mat-label>
+      <mat-select placeholder="Property Type" [formControl]="typeControl">
+        <mat-option *ngFor="let type of propertyTypes" [value]="type.name">
+          <mat-icon>{{ type.icon }}</mat-icon>
+          <span>{{ type.name }}</span>
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- <mat-slider min="100000" max="50000000" step="10000" showTickMarks discrete [displayWith]="formatLabel">
+      <input value="100000" matSliderStartThumb type="number" [(ngModel)]="minPrice"  [formControl]="minPriceControl">
+      <input value="50000000" matSliderEndThumb  type="number" [(ngModel)]="maxPrice" [formControl]="maxPriceControl">
+    </mat-slider> -->
+
+    <mat-form-field appearance="outline">
+      <mat-label>Min Price</mat-label>
+      <input matInput placeholder="Min Price" type="number" [formControl]="minPriceControl">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Max Price</mat-label>
+      <input matInput placeholder="Max Price" type="number" [formControl]="maxPriceControl">
+    </mat-form-field>
+    <button mat-stroked-button color="warn" (click)="clearFilters()">Clear</button>
+    <!-- <div class="flex-row">
+      <button mat-stroked-button color="warn" (click)="clearFilters()">Clear</button>
+      <button mat-stroked-button color="primary" (click)="applyFilters()">Apply</button>  
+    </div> -->
+    
+  </div>
+
+  <div class="property-list" infiniteScroll
+       [infiniteScrollDistance]="2"
+       [infiniteScrollThrottle]="300"
+       (scrolled)="loadMore()">
+    <mat-card *ngFor="let property of properties" class="property-card" (click)="viewProperty(property)">
+  
+      <!-- Edit Button -->
+      <button *ngIf="isOwner(property)" mat-icon-button color="primary" class="edit-button" (click)="onEdit(property); $event.stopPropagation()">
+        <mat-icon>edit</mat-icon>
+      </button>
+
+      <!-- Image -->
+      <img 
+        *ngIf="property.assets?.imgs?.length" 
+        [src]="property.assets.imgs[0].downloadUrl" 
+        class="property-img" 
+        alt="Property Image" 
+        (click)="openImageViewer(property.assets.imgs); $event.stopPropagation()"
+      />
+
+      <mat-card-title class="property-title">
+        {{ property.pt }} in {{ property.locality }}
+      </mat-card-title>
+
+      <mat-card-content>
+        <p><strong>City:</strong> {{ property.city }}</p>
+        <p><strong>Price:</strong> ₹{{ property.sp | number }}</p>
+        <p><strong>Area:</strong> {{ property.pArea }} sqft</p>
+      </mat-card-content>
+    </mat-card>
+
+
+
+    <div *ngIf="loading" class="loading-spinner">
+      <mat-spinner diameter="30"></mat-spinner>
+    </div>
+  </div>
+  <button *ngIf="isLoggedIn" mat-fab color="primary" class="fab-button" (click)="onAdd()">
+    <mat-icon>add</mat-icon>
+  </button>
+</div>

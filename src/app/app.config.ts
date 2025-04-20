@@ -17,12 +17,12 @@ import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { AuthInterceptor } from './interceptors/auth-interceptor';
 import { LoggingInterceptor } from './interceptors/logging-interceptor';
 import { LoaderInterceptor } from './interceptors/loader-interceptor';
-// import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
-// import { initializeAppCheck, ReCaptchaEnterpriseProvider, provideAppCheck } from '@angular/fire/app-check';
-// import { getMessaging, provideMessaging } from '@angular/fire/messaging';
-// import { getStorage, provideStorage } from '@angular/fire/storage';
-// import { getRemoteConfig, provideRemoteConfig } from '@angular/fire/remote-config';
-// import { getVertexAI, provideVertexAI } from '@angular/fire/vertexai';
+import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, provideAppCheck } from '@angular/fire/app-check';
+import { getMessaging, provideMessaging } from '@angular/fire/messaging';
+import { getStorage, provideStorage } from '@angular/fire/storage';
+import { getRemoteConfig, provideRemoteConfig } from '@angular/fire/remote-config';
+import { getVertexAI, provideVertexAI } from '@angular/fire/vertexai';
 import { AppComponent } from './app.component';
 
 import { isBrowser } from './utils/platform'; // import this
@@ -35,7 +35,7 @@ export function windowFactory(): Window | undefined {
   return typeof window !== 'undefined' ? window : undefined;
 }
 
-/*export const firebaseGoodActConfig = {
+export const firebaseGoodActConfig = {
   apiKey: "AIzaSyCxGjyohdgsmJM3uteNGGfAUrzXh3qY-ww",
   authDomain: "good-act.firebaseapp.com",
   projectId: "good-act",
@@ -43,7 +43,7 @@ export function windowFactory(): Window | undefined {
   messagingSenderId: "769896398353",
   appId: "1:769896398353:web:6d2873cc864e1495927bb0",
   measurementId: "G-T3FZ3Q73RL"
-};*/
+};
 
 import { HttpLoaderFactory } from './utils/translate-loader';
 
@@ -74,7 +74,7 @@ export const appConfig: ApplicationConfig = {
       provide: WINDOW,
       useFactory: windowFactory,
     },
-    /*(isBrowser()?[
+    [
       provideFirebaseApp(() => initializeApp(firebaseGoodActConfig)), 
       provideAppCheck(() => {
         const provider = new ReCaptchaEnterpriseProvider("6LfMxwQrAAAAAICMsjB4aLOg_H11dFFUqCyIBV2b");
@@ -84,6 +84,6 @@ export const appConfig: ApplicationConfig = {
       provideStorage(() => getStorage()), 
       provideRemoteConfig(() => getRemoteConfig()), 
       provideVertexAI(() => getVertexAI())
-    ]:[])*/
+    ]
   ]
 };

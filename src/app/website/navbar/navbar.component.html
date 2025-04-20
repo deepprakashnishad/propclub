@@ -4,37 +4,46 @@
 	<mat-toolbar-row class="main-header-item fxHide-lt-md" [ngClass]="{'shrink': shrinkToolbar}">
 		<div  class="flex-row row-start-l gap-8">
 			<picture (click)="navigateTo('/')">
-				<source media="(min-width:650px)" srcset="/assets/images/logo4.png">
+				<source media="(min-width:250px)" srcset="/assets/images/logo4.png">
 				<!-- <source media="(min-width:650px)" srcset="/assets/images/logo-72x72.png"> -->
 			  	<!-- <source media="(min-width:465px)" srcset="/assets/images/logo-48x48.png"> -->
-			  	<img class="brand" src="/assets/images/logo-final.png" height="150" alt="FlipNetPro" style="width:auto;">
+			  	<img class="brand" src="/assets/images/logo-final.png" height="25" alt="FlipNetPro" style="width:auto;">
 			</picture>
 			<h1 class="navbar-title" [ngClass]="{'shrink-title': shrinkToolbar}">Flip Net Pro</h1>
 		</div>
 		<div class="nav-menu-container" fxLayout="row" fxFlex="grow" fxLayoutAlign="center">
-			<button class="web-nav-menu" mat-button (click)="navigateTo('/')">
-				{{"NAV.HOME" | translate}}
-			</button>
-			<button class="web-nav-menu" mat-button (click)="navigateTo('/about-us')">
-				{{"NAV.ABOUT_US" | translate}}
-			</button>
-			<button class="web-nav-menu" mat-button (click)="navigateTo('/about-us')">
-				List Properties
-			</button>
-			<button class="web-nav-menu" mat-button (click)="navigateTo('/website/generator-landing')">
-				Website Builder
-			</button>
-			<button class="web-nav-menu" mat-button (click)="navigateTo('/blogger')">
-				Blogger
-			</button>
-			<button class="web-nav-menu" mat-button (click)="navigateTo('/dashboard')" *ngIf="isLoggedIn">
-				{{"NAV.PROFILE" | translate}}
-			</button>
+		  <button class="web-nav-menu" mat-button (click)="navigateTo('/')">
+		    {{"NAV.HOME" | translate}}
+		  </button>
 
-			<!-- <mat-select fxFlex="10" class="big-navbar-select" [(value)]="selectedLanguage" (selectionChange)="updateLanguage($event)">
-				<mat-option *ngFor="let lang of langs" [value]="lang.mValue">{{lang.displayName}}</mat-option>
-			</mat-select> -->
+		  <button class="web-nav-menu" mat-button (click)="navigateTo('/about-us')">
+		    {{"NAV.ABOUT_US" | translate}}
+		  </button>
+
+		  <!-- Services Menu Trigger -->
+		  <button class="web-nav-menu" mat-button [matMenuTriggerFor]="servicesMenu">
+		    Services
+		  </button>
+
+		  <!-- Services Submenu -->
+		  <mat-menu #servicesMenu="matMenu">
+		    <button mat-menu-item (click)="navigateTo('/property-list')">List Properties</button>
+		    <button mat-menu-item (click)="navigateTo('/website/generator-landing')">Website Builder</button>
+		    <button mat-menu-item (click)="navigateTo('/blogger')">Blogger</button>
+		  </mat-menu>
+
+		  <button class="web-nav-menu" mat-button (click)="navigateTo('/dashboard')" *ngIf="isLoggedIn">
+		    {{"NAV.PROFILE" | translate}}
+		  </button>
+
+		  <!-- Language selector (currently commented out) -->
+		  <!-- 
+		  <mat-select fxFlex="10" class="big-navbar-select" [(value)]="selectedLanguage" (selectionChange)="updateLanguage($event)">
+		    <mat-option *ngFor="let lang of langs" [value]="lang.mValue">{{lang.displayName}}</mat-option>
+		  </mat-select> 
+		  -->
 		</div>
+
 		<div class="sign-in" fxLayout="row" fxLayoutAlign="end">
 			<button class="web-nav-menu" mat-button (click)="toggleLoginStatus(isLoggedIn)" *ngIf="isLoggedIn">
 				{{"NAV.LOGOUT" | translate}} <mat-icon>logout</mat-icon>
@@ -48,7 +57,7 @@
 	<mat-toolbar-row class="narrow-navbar fxHide-gt-sm">
 		<div fxLayout="row" fxFlex="30" class="flex-row row-start-l gap-8">
 			<div class="header-logo" (click)="navigateTo('/')">
-				<img src="/assets/images/logo_final.png" alt="FNP" height="48" style="width:auto">
+				<img src="/assets/images/logo4.png" alt="FNP" height="48" style="width:auto">
 			 </div>
 		</div>
 		<div fxLayout="row" fxFlex="20"></div>

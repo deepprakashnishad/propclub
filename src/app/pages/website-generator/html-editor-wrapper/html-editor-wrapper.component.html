@@ -1,0 +1,72 @@
+<div class="color-picker-panel">
+  <label>
+  Primary:
+  <input
+    type="color"
+    [(ngModel)]="colors.primary"
+    (change)="updateThemeColors()"
+  />
+</label>
+<label>
+  Secondary:
+  <input
+    type="color"
+    [(ngModel)]="colors.secondary"
+    (change)="updateThemeColors()"
+  />
+</label>
+<label>
+  Accent:
+  <input
+    type="color"
+    [(ngModel)]="colors.accent"
+    (change)="updateThemeColors()"
+  />
+</label>
+
+<button
+    mat-raised-button
+    color="primary"
+    (click)="openPreviewInTab()"
+  >
+    Preview
+  </button>
+  <!-- <button
+    mat-raised-button
+    color="primary"
+    (click)="deploy()"
+  >
+    Deploy
+  </button> -->
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="download()"
+  >
+    Download HTML
+  </button>
+
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="toggleEditor()"
+  >
+    <span *ngIf="!isHtmlEditor">Edit HTML</span>
+    <span *ngIf="isHtmlEditor">Edit Page Inline</span>
+  </button>
+
+</div>
+
+
+<app-page-editor
+	*ngIf="!isHtmlEditor"
+  	[htmlContent]="editableHtml"
+  	[siteId]="selectedSiteId"
+  	(htmlUpdated)="onHtmlUpdated($event)"
+    ></app-page-editor>
+
+<app-html-editor-preview
+	*ngIf="isHtmlEditor"
+  	[html]="sanitizedHtml"
+  	(htmlUpdated)="onHtmlUpdated($event)"
+    ></app-html-editor-preview>

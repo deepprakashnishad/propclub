@@ -13,22 +13,36 @@
 	    <mat-error *ngIf="nameCtrl.invalid && nameCtrl.touched">Name is required</mat-error>
 	  </mat-form-field>
 
-	  <mat-form-field appearance="fill" class="full-width">
-	    <mat-label>Page Path</mat-label>
-	    <input
-	      matInput
-	      placeholder="e.g., /index.html"
-	      name="pagePath"
-	      required
-	      [(ngModel)]="template.pagePath"
-	      #pathCtrl="ngModel"
-	    />
-	    <mat-error *ngIf="pathCtrl.invalid && pathCtrl.touched">Path is required</mat-error>
-	  </mat-form-field>
+	  	<mat-form-field appearance="outline" class="full-width">
+		  <mat-label>Page</mat-label>
+		  <mat-select [(ngModel)]="template.pagePath" formControlName="pagePath" (selectionChange)="onSelectionChange($event.value, 'pagePath')">
+		    <mat-option *ngFor="let page of pages" [value]="page">
+		      {{ page }}
+		    </mat-option>
+		  </mat-select>
+		</mat-form-field>
+
+		<mat-form-field appearance="outline" class="full-width">
+		  <mat-label>Layout</mat-label>
+		  <mat-select [(ngModel)]="template.layout" formControlName="layout" (selectionChange)="onSelectionChange($event.value, 'layout')">
+		    <mat-option *ngFor="let layout of layoutTypes" [value]="layout.value">
+		      {{ layout.viewValue }}
+		    </mat-option>
+		  </mat-select>
+		</mat-form-field>
+
+		<mat-form-field appearance="outline" class="full-width">
+		  <mat-label>Tone</mat-label>
+		  <mat-select [(ngModel)]="template.tone" name="tone">
+		    <mat-option *ngFor="let tone of tones" [value]="tone.value">
+		      {{ tone.viewValue }}
+		    </mat-option>
+		  </mat-select>
+		</mat-form-field>
 
 	  	<mat-form-field appearance="outline" class="full-width">
 		  <mat-label>Select Website Category</mat-label>
-		  <mat-select [(ngModel)]="template.category" name="category">
+		  <mat-select [(ngModel)]="template.category" formControlName="category" (selectionChange)="onSelectionChange($event.value, 'category')">
 		    <mat-option *ngFor="let category of websiteCategories" [value]="category.value">
 		      <mat-icon matTooltip="{{ category.tooltip }}" class="mr-2">{{ category.icon }}</mat-icon>
 		      {{ category.display }}
@@ -38,7 +52,7 @@
 
 		<mat-form-field appearance="fill" class="full-width">
 		  <mat-label>Choose a Theme</mat-label>
-		  <mat-select [(ngModel)]="template.theme" name="theme">
+		  <mat-select [(ngModel)]="template.theme" formControlName="theme" (selectionChange)="onSelectionChange($event.value, 'theme')">
 		    <mat-option 
 		      *ngFor="let theme of themes" 
 		      [value]="theme.value"
@@ -47,6 +61,39 @@
 		    </mat-option>
 		  </mat-select>
 		</mat-form-field>
+		<mat-form-field appearance="fill">
+            <mat-label>Target Audience</mat-label>
+            <mat-select [(ngModel)]="template.audience" (selectionChange)="onSelectionChange($event.value, 'audience')" formControlName="audience">
+              <mat-optgroup label="Professionals">
+                <mat-option value="Working Professionals">Working Professionals</mat-option>
+                <mat-option value="Startup Founders">Startup Founders</mat-option>
+                <mat-option value="Freelancers">Freelancers</mat-option>
+                <mat-option value="Small Business Owners">Small Business Owners</mat-option>
+                <mat-option value="Corporate Teams">Corporate Teams</mat-option>
+              </mat-optgroup>
+              <mat-optgroup label="Education">
+                <mat-option value="Students">Students</mat-option>
+                <mat-option value="Parents">Parents</mat-option>
+                <mat-option value="Teachers">Teachers</mat-option>
+                <mat-option value="College Applicants">College Applicants</mat-option>
+              </mat-optgroup>
+              <mat-optgroup label="Consumers">
+                <mat-option value="Shoppers">Shoppers</mat-option>
+                <mat-option value="Food Lovers">Food Lovers</mat-option>
+                <mat-option value="Fitness Enthusiasts">Fitness Enthusiasts</mat-option>
+                <mat-option value="Pet Owners">Pet Owners</mat-option>
+                <mat-option value="Travelers">Travelers</mat-option>
+              </mat-optgroup>
+              <mat-optgroup label="B2B">
+                <mat-option value="Enterprise Clients">Enterprise Clients</mat-option>
+                <mat-option value="Agencies">Agencies</mat-option>
+                <mat-option value="Local Businesses">Local Businesses</mat-option>
+              </mat-optgroup>
+              <mat-option value="custom">Other...</mat-option>
+            </mat-select>
+      	</mat-form-field>
+
+		<button *ngIf="!template.id" mat-raised-button color="primary" (click)=generateTemplateFromAI()>Generate template using AI</button>
 
 	  <mat-form-field appearance="fill" class="full-width">
 	    <mat-label>HTML Content</mat-label>
@@ -63,7 +110,7 @@
 	    <mat-error *ngIf="htmlCtrl.invalid && htmlCtrl.touched">HTML content is required</mat-error>
 	  </mat-form-field>
 
-	  <p class="add-amenities">+ Search Tags</p>
+	  <p class="add-amenities">Search Tags</p>
       <app-tag-chip-input [inputLabel]="'Search Tags'" [key]="'website-search-tags'" (selectedTagEmitter)="searchTagsUpdated($event, 'tags')" [selectedTags]="template.tags"></app-tag-chip-input>
 
       <div class="flex-row row-wrap gap-12">

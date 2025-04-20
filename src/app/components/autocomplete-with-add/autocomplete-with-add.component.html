@@ -1,5 +1,5 @@
 <div fxLayout fxLayoutGap="8px">
-	<mat-form-field class="example-full-width">
+	<mat-form-field class="full-width">
 		<input #itemInput #itemInputTrigger matInput [placeholder]="label" aria-label="Item" [matAutocomplete]="auto" [formControl]="itemCtrl" (keyup.enter)="addOption()">
 		<mat-autocomplete #auto="matAutocomplete" (optionSelected)="optionSelected($event.option)" [displayWith]="displayFn.bind(this)">
 		  <mat-option *ngFor="let item of filteredItems | async" [value]="item">

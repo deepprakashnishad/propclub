@@ -10,11 +10,13 @@ import { environment } from '../../../environments/environment';
 // import { PwaService } from './../pwa.service';
 import { GeneralService } from './../../services/general.service';
 import {TranslateService} from '@ngx-translate/core';
+import { MatMenuModule } from '@angular/material/menu';
+
 // import { ProgressSpinnerComponent } from './../../components/progress-spinner/progress-spinner.component';
 
 @Component({
   selector: 'app-navbar',
-  imports: [MaterialModules, SharedModule/*, ProgressSpinnerComponent*/],
+  imports: [MaterialModules, SharedModule/*, ProgressSpinnerComponent*/, MatMenuModule],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',
   animations: [

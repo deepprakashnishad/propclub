@@ -107,7 +107,7 @@
   </div>
 
   <!-- FAB Button -->
-  <button mat-fab color="primary" class="fab-button" (click)="onAdd()">
+  <button *ngIf="canAddTemplate()" mat-fab color="primary" class="fab-button" (click)="onAdd()">
     <mat-icon>add</mat-icon>
   </button>
 </div>

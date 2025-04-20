@@ -28,11 +28,32 @@ export class PropertyService {
   			catchError(this.handleError('Get Properties', null)));
   }
 
-  getProperties(limit, offset, searchStr:string='') {
+  /*getProperties(offset, limit, searchStr:string='') {
     return this.http.get<Property>(`${this.propertyUrl}/query?q=${searchStr}&limit=${limit}&offset=${offset}`)
       .pipe(
         catchError(this.handleError('Get Properties with query string', null)));
+  }*/
+
+  getProperties(
+    page: number,
+    limit: number,
+    searchTerm?: string,
+    type?: string,
+    minPrice?: number,
+    maxPrice?: number
+  ): Observable<Property[]> {
+    let params: any = {
+      page,
+      limit,
+      ...(searchTerm && { search: searchTerm }),
+      ...(type && { type }),
+      ...(minPrice != null && { minPrice }),
+      ...(maxPrice != null && { maxPrice })
+    };
+
+    return this.http.get<Property[]>(`${this.propertyUrl}/searchProperties`, { params });
   }
+
 
   getTotalProperties() {
     return this.http.get<Property>(`${this.propertyUrl}/getTotalProperties`)

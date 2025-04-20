@@ -288,3 +288,55 @@ $breakpoints: (
   width: 100%;
   box-sizing: border-box;
 }
+
+.gjs-cv-canvas,
+.gjs-canvas__frames,
+.gjs-frame,
+iframe {
+  height: 100% !important;
+  width: 100% !important;
+  display: block;
+}
+
+.layout-controls {
+  padding: 5px;
+  background: #f5f5f5;
+  display: flex;
+  gap: 10px;
+}
+
+.gjs-cv-canvas {
+  height: 100% !important;
+}
+
+
+
+iframe {
+  height: 100% !important;
+  width: 100%;
+  display: block;
+}
+
+.gjs-editor {
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  position: relative;
+}
+
+.gjs-toolbar {
+  z-index: 9999;
+  position: absolute; 
+  top: 0;
+  left: 0;
+}
+
+#editor {
+  height: 100%;
+  width: 100%;
+  position: relative;
+}
+
+.mat-mdc-form-field-has-icon-prefix .mat-mdc-text-field-wrapper{
+  padding-left: 12px !important;
+}

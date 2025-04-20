@@ -1,18 +1,23 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, Inject } from '@angular/core';
 import { MaterialModules } from './../../../../material.module';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SharedModule } from '../../../shared.module';
 import { PincodeFetcherComponent } from './../../../components/address/pincode-fetcher/pincode-fetcher.component';
 import { TagChipInputComponent } from './../../../components/tag-chip-input/tag-chip-input.component';
 import { PropertyService } from '../property.service';
 import { NotifierService } from '../../../services/notifier.service';
+import { AuthenticationService } from './../../../services/auth-services/authentication.service';
 import { Address } from './../../../components/address/address';
 import { Property } from './../property';
 
 @Component({
   selector: 'app-add-edit-property-details',
   standalone: true,
-  imports: [MaterialModules, SharedModule, PincodeFetcherComponent, TagChipInputComponent],
+  imports: [
+      MaterialModules, 
+      SharedModule, 
+      PincodeFetcherComponent, 
+      TagChipInputComponent],
   templateUrl: './add-edit-property.component.html',
   styleUrls: ['./add-edit-property.component.scss'],
 })
@@ -47,7 +52,9 @@ export class AddEditPropertyComponent implements OnInit{
   constructor(
     private propertyService: PropertyService,
     private notifier: NotifierService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router,
+    private authService: AuthenticationService
   ){}
 
   ngOnInit(){
@@ -55,11 +62,17 @@ export class AddEditPropertyComponent implements OnInit{
       const propertyId = params.get('id'); // Get ID from route
       if(propertyId){
         this.propertyService.getPropertyById(propertyId).subscribe(result => {
+          if(result['createdBy'] !== this.authService.getTokenOrOtherStoredData("id")){
+            this.notifier.error("You are not authorized to access this page");
+            this.authService.redirectUrl = this.route.snapshot.url.map(segment => segment.path).join('/');
+            console.log(this.authService.redirectUrl);
+            this.router.navigate(['/login']);
+          }
           this.selectedProperty = result;
           this.address.ci = this.selectedProperty.city;
           this.address.s = this.selectedProperty.state;
           this.address.pc = this.selectedProperty.pincode;
-          this.address.ar = this.selectedProperty.area;        
+          this.address.ar = this.selectedProperty.area;
 
           const foundProperty = this.propertyTypes.find(p => p.name === this.selectedProperty.pt);  
           this.selectPropertyType(foundProperty)
@@ -111,6 +124,7 @@ export class AddEditPropertyComponent implements OnInit{
         if(response.success){
           this.selectedProperty.id = response.id;
           this.notifier.success("Property posted successfully"); 
+          this.nextStep();
         }else{
           this.notifier.error("Propery could not be posted");
         }
@@ -119,6 +133,7 @@ export class AddEditPropertyComponent implements OnInit{
       this.propertyService.update(this.selectedProperty).subscribe(response=>{
         if(response.success){
           this.notifier.success("Property updated successfully");  
+          this.nextStep();
         }else{
           this.notifier.error("Propery could not be updated");
         }

@@ -1,6 +1,7 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthenticationService } from './../../services/auth-services/authentication.service';
 import {MaterialModules} from './../../../material.module';
 
 @Component({
@@ -11,7 +12,9 @@ import {MaterialModules} from './../../../material.module';
 })
 export class HtmlEditorPreviewComponent {
   @Input() html: string = '';
-  @Output() htmlChange = new EventEmitter<string>();
+  @Output() htmlUpdated: EventEmitter<string> = new EventEmitter<string>();
+
+  authService: AuthenticationService = inject(AuthenticationService);
 
   @ViewChild('previewIframe') iframeRef!: ElementRef<HTMLIFrameElement>;
 
@@ -19,15 +22,18 @@ export class HtmlEditorPreviewComponent {
 
   ngOnInit() {
     this.editableHtml = this.html;
+    if(this.html){
+
+    }
   }
 
   ngAfterViewInit(){
     this.updatePreview();
   }
-
   emitUpdatedHtml() {
+
     this.updatePreview();
-    this.htmlChange.emit(this.editableHtml);
+    this.htmlUpdated.emit(this.editableHtml);
   }
 
   updatePreview() {
@@ -50,7 +56,7 @@ export class HtmlEditorPreviewComponent {
       newTab.document.write(this.html);
       newTab.document.close();
     }
-  }  
+  }
 
   deploy(){
     const subdomain = prompt('Enter a subdomain:');
