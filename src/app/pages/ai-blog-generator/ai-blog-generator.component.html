@@ -4,6 +4,14 @@
   <div class="flex-row row-center">
     <mat-form-field appearance="outline">
       <mat-label>Niche</mat-label>
+      <mat-select [(value)]="selectedLanguage" (selectionChange)="applySelection($event.value, 'niche')">
+        <mat-option *ngFor="let language of languages" [value]="language.value">
+          {{ language.viewValue }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Niche</mat-label>
       <mat-select [(value)]="selectedNiche" (selectionChange)="applySelection($event.value, 'niche')">
         <mat-option *ngFor="let niche of niches" [value]="niche">
           {{ niche | titlecase }}
@@ -38,7 +46,22 @@
 
   <!-- Blog Controls -->
   <div class="blog-actions">
-    <button mat-raised-button color="primary" (click)="generatePost()">Auto Generate AI Post</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="generatePost()" 
+      [disabled]="isLoading">
+      <div class="flex-row row-space-around">
+        <span>{{ isLoading ? 'Generating...' : 'Auto Generate AI Post' }}</span>
+        <mat-progress-spinner 
+          *ngIf="isLoading" 
+          diameter="20" 
+          mode="indeterminate" 
+          color="primary" 
+          [style.marginRight.px]="8">
+        </mat-progress-spinner>
+      </div>
+    </button>
     <button mat-raised-button color="accent" (click)="addNewPost()">New Post With Your Title</button>
   </div>
 
@@ -60,11 +83,5 @@
         </mat-card-actions>
       </mat-card>
     </div>
-  </mat-card>
-
-
-  <!-- AdSense Slot -->
-  <mat-card class="adsense-slot mat-elevation-z2">
-    <p>Your Ad Here</p>
   </mat-card>
 </div>

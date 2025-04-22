@@ -7,6 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { MaterialModules } from './../../../material.module';
 import { SharedModule } from '../../shared.module';
 import { NotifierService } from './../../services/notifier.service';
+import { environment } from './../../../environments/environment';
 
 @Component({
   selector: 'app-ai-blog-generator',
@@ -22,6 +23,18 @@ export class AiBlogGeneratorComponent implements OnInit {
   postsApiUrl = 'http://localhost:1337/posts'; // Adjust based on backend
   blogPosts: any[] = []; // Store blog posts
 
+  languages = [
+    {'value': 'en', 'viewValue': 'English'},
+    {'value': 'hi', 'viewValue': 'Hindi'},
+    {'value': 'bn', 'viewValue': 'Bengali'},
+    {'value': 'fr', 'viewValue': 'French'},
+    {'value': 'de', 'viewValue': 'German'},
+    {'value': 'kn', 'viewValue': 'Kannada'},
+    {'value': 'mr', 'viewValue': 'Marathi'},
+    {'value': 'ta', 'viewValue': 'Tamil'},
+  ]
+
+  selectedLanguage = "en";
 
   niches = ['Tech', 'Health & Wellness', 'Finance', 'Lifestyle', 'Business', 'Education', 'Entertainment', 'Gaming', 'Pets', 'Home Decor', 'Spirituality'];
   selectedNiche = 'Tech';
@@ -40,6 +53,8 @@ export class AiBlogGeneratorComponent implements OnInit {
   writingStyle: string;
   goal: string;
   theme: string;
+
+  isLoading: boolean;
 
   constructor(
     @Inject(DOCUMENT) private document: Document,
@@ -137,6 +152,7 @@ export class AiBlogGeneratorComponent implements OnInit {
 
     if (topic) {
       const newPost = { 
+        language: this.selectedLanguage,
         topic: topic, 
         goal: this.selectedGoal,
         niche: this.selectedNiche,
@@ -159,12 +175,14 @@ export class AiBlogGeneratorComponent implements OnInit {
   }
 
   generatePost() {
-    const data = { 
+    const data = {
+      language: this.selectedLanguage, 
       goal: this.selectedGoal,
       niche: this.selectedNiche,
       writingStyle: this.selectedWritingStyle,
       tone: this.selectedTone 
     };
+    this.isLoading = true;
     this.http.post(`${this.postsApiUrl}/auto-generate`, data).subscribe(
       (response: any) => {
         if (response.success) {
@@ -175,12 +193,20 @@ export class AiBlogGeneratorComponent implements OnInit {
           this.notifier.error("Failed to generate blog");
           console.error('Invalid AI response:', response);
         }
+        this.isLoading = false;
       },
-      (error) => console.error('Error generating post:', error)
+      (error) => {
+        console.error('Error generating post:', error)
+        this.isLoading = false;
+      }
     );
   }
 
   viewPost(post: any) {
+    if(post.slug && post.handle){
+      window.open(`${environment.baseurl}/blog/${post.handle}/${post.slug}`)
+      return;
+    }
     const newTab = window.open('', '_blank');
     if (newTab) {
       // newTab.document.write(post.content);

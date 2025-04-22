@@ -1,0 +1,16 @@
+<button
+  mat-raised-button
+  [color]="color"
+  [disabled]="isLoading || disabled"
+  (click)="onClick()"
+>
+  <mat-progress-spinner
+    *ngIf="isLoading"
+    diameter="20"
+    mode="indeterminate"
+    color="accent"
+    [style.marginRight.px]="8"
+  ></mat-progress-spinner>
+
+  {{ isLoading ? loadingLabel : label }}
+</button>

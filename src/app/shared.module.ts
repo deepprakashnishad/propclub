@@ -5,6 +5,7 @@ import { MaterialModules } from './../material.module';
 import { RouterModule } from '@angular/router';
 import {TranslateModule} from "@ngx-translate/core";
 import { UploaderComponent } from './components/uploader/uploader.component';
+import { LoadingButtonComponent } from './components/loading-button/loading-button.component';
 import { SafeUrlPipe } from './pipes/safe-url.pipe';
 
 @NgModule({
@@ -17,6 +18,7 @@ import { SafeUrlPipe } from './pipes/safe-url.pipe';
 	  	RouterModule, 
 	  	TranslateModule, 
 	  	UploaderComponent,
+	  	LoadingButtonComponent,
 	  	SafeUrlPipe
 	],
   	exports: [
@@ -27,6 +29,7 @@ import { SafeUrlPipe } from './pipes/safe-url.pipe';
   		RouterModule, 
   		TranslateModule, 
   		UploaderComponent,
+  		LoadingButtonComponent,
   		SafeUrlPipe
 	], // Export so other modules can use it
 })
