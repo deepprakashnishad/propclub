@@ -20,17 +20,17 @@
 		    {{"NAV.ABOUT_US" | translate}}
 		  </button>
 
+		  <button class="web-nav-menu" mat-button (click)="navigateTo('/blogger')">Blogger</button>
 		  <!-- Services Menu Trigger -->
-		  <button class="web-nav-menu" mat-button [matMenuTriggerFor]="servicesMenu">
+		  <!-- <button class="web-nav-menu" mat-button [matMenuTriggerFor]="servicesMenu">
 		    Services
 		  </button>
 
-		  <!-- Services Submenu -->
 		  <mat-menu #servicesMenu="matMenu">
 		    <button mat-menu-item (click)="navigateTo('/property-list')">List Properties</button>
 		    <button mat-menu-item (click)="navigateTo('/website/generator-landing')">Website Builder</button>
 		    <button mat-menu-item (click)="navigateTo('/blogger')">Blogger</button>
-		  </mat-menu>
+		  </mat-menu> -->
 
 		  <button class="web-nav-menu" mat-button (click)="navigateTo('/dashboard')" *ngIf="isLoggedIn">
 		    {{"NAV.PROFILE" | translate}}
@@ -85,6 +85,7 @@
 		<button *ngIf="isLoggedIn" mat-button class="mobPageLink" (click)="navigateTo('/profile')">
 			{{"NAV.PROFILE" | translate}}
 		</button>
+		<button mat-button class="mobPageLink" (click)="navigateTo('/blogger')">Blogger</button>
 		<button mat-button class="mobPageLink" (click)="navigateTo('/about-us')">
 			{{"NAV.ABOUT_US" | translate}}
 		</button>

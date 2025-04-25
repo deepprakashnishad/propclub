@@ -1,3 +1,5 @@
+@use "sass:math";
+@use "sass:map";
 @use './styles/themes/light-theme';
 @use './styles/themes/dark-theme';
 @use './styles/themes/flipnetpro-theme';
@@ -63,8 +65,11 @@ $sizes: (2, 4, 8, 10, 12, 16, 20, 24, 32, 40); // Add more values as needed
 
 html, body { 
   height: 100%;
+  width: 100%;
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
+  word-wrap: break-word;
 }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 /* Primary website alignment settings */
@@ -96,27 +101,28 @@ $breakpoints: (
   xl: 1920px
 );
 
-// Mixin for responsive visibility
 @mixin hide-below($size) {
-  @media (max-width: map-get($breakpoints, $size) - 1) {
+  $breakpoint: map.get($breakpoints, $size);
+  @media (max-width: $breakpoint - 1px) {
     display: none !important;
   }
 }
 
 @mixin hide-above($size) {
-  @media (min-width: map-get($breakpoints, $size)) {
+  $breakpoint: map.get($breakpoints, $size);
+  @media (min-width: $breakpoint) {
     display: none !important;
   }
 }
 
 // Utility classes
-.fxHide-lt-sm { @include hide-below(sm); }  // Hide if screen < Small
-.fxHide-lt-md { @include hide-below(md); }  // Hide if screen < Medium
-.fxHide-lt-lg { @include hide-below(lg); }  // Hide if screen < Large
+.fxHide-lt-sm { @include hide-below(sm); }
+.fxHide-lt-md { @include hide-below(md); }
+.fxHide-lt-lg { @include hide-below(lg); }
 
-.fxHide-gt-sm { @include hide-above(sm); }  // Hide if screen > Small
-.fxHide-gt-md { @include hide-above(md); }  // Hide if screen > Medium
-.fxHide-gt-lg { @include hide-above(lg); }  // Hide if screen > Large
+.fxHide-gt-sm { @include hide-above(sm); }
+.fxHide-gt-md { @include hide-above(md); }
+.fxHide-gt-lg { @include hide-above(lg); }
 
 
 /* Base flex container */

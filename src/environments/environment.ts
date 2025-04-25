@@ -10,7 +10,8 @@ export const environment = {
   slotPrice: 250,
   maxPermittedSlot: 1000,
   maxPermittedAmt: 1000000,
-  baseurl: "http://localhost:1337", //Hitting backend with direct url
+  baseurl: "http://192.168.1.10:1337",
+  // baseurl: "http://localhost:1337", //Hitting backend with direct url
   // baseurl: "http://localhost:4200/api", //Hitting backend with proxy server
   ecomUrl: "http://localhost:4200/ecom",
   allpayurl: "http://localhost:4200/allpay",

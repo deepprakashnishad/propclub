@@ -30,6 +30,7 @@
             "assets": [
               "src/assets",
               "src/i18n",
+              "src/_redirects",
               {
                 "glob": "**/*",
                 "input": "src/i18n",

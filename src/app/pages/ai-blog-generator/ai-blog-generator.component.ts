@@ -8,6 +8,10 @@ import { MaterialModules } from './../../../material.module';
 import { SharedModule } from '../../shared.module';
 import { NotifierService } from './../../services/notifier.service';
 import { environment } from './../../../environments/environment';
+import { copyToClipboard } from './../../utils/utilities';
+import {ShareComponent} from './../../components/share/share.component';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+
 
 @Component({
   selector: 'app-ai-blog-generator',
@@ -19,25 +23,25 @@ import { environment } from './../../../environments/environment';
 export class AiBlogGeneratorComponent implements OnInit {
   themes = ['light', 'dark'];
   selectedTheme = 'light';
-  apiUrl = 'http://localhost:1337/user/theme';
-  postsApiUrl = 'http://localhost:1337/posts'; // Adjust based on backend
+  // apiUrl = 'http://localhost:1337/user/theme';
+  // postsApiUrl = `${environment.baseurl}/posts`; // Adjust based on backend
   blogPosts: any[] = []; // Store blog posts
 
   languages = [
-    {'value': 'en', 'viewValue': 'English'},
-    {'value': 'hi', 'viewValue': 'Hindi'},
-    {'value': 'bn', 'viewValue': 'Bengali'},
-    {'value': 'fr', 'viewValue': 'French'},
-    {'value': 'de', 'viewValue': 'German'},
-    {'value': 'kn', 'viewValue': 'Kannada'},
-    {'value': 'mr', 'viewValue': 'Marathi'},
-    {'value': 'ta', 'viewValue': 'Tamil'},
+    'English',
+    'Hindi',
+    'Bengali',
+    'French',
+    'German',
+    'Kannada',
+    'Marathi',
+    'Tamil',
   ]
 
-  selectedLanguage = "en";
+  selectedLanguage = "English";
 
-  niches = ['Tech', 'Health & Wellness', 'Finance', 'Lifestyle', 'Business', 'Education', 'Entertainment', 'Gaming', 'Pets', 'Home Decor', 'Spirituality'];
-  selectedNiche = 'Tech';
+  niches = ['Technology', 'Health & Wellness', 'Finance', 'Lifestyle', 'Business', 'Education', 'Entertainment', 'Gaming', 'Pets', 'Home Decor', 'Spirituality'];
+  selectedNiche = 'Technology';
 
   tones = ['Professional / Formal', 'Conversational / Friendly', 'Witty / Funny', 'Inspirational / Motivational', 'Sarcastic / Edgy', 'Neutral / Informative'];
   selectedTone = 'Conversational / Friendly';
@@ -53,6 +57,7 @@ export class AiBlogGeneratorComponent implements OnInit {
   writingStyle: string;
   goal: string;
   theme: string;
+  description: string;
 
   isLoading: boolean;
 
@@ -61,6 +66,7 @@ export class AiBlogGeneratorComponent implements OnInit {
     private meta: Meta,
     private title: Title,
     private notifier: NotifierService,
+    private _bottomSheet: MatBottomSheet,
     private http: HttpClient
   ) {}
 
@@ -94,12 +100,12 @@ export class AiBlogGeneratorComponent implements OnInit {
     }
   }
 
-  saveUserTheme(theme: string) {
+  /*saveUserTheme(theme: string) {
     this.http.post(this.apiUrl, { theme }).subscribe(
       () => console.log('Theme saved successfully'),
       (error) => console.error('Error saving theme:', error)
     );
-  }
+  }*/
 
   setSEO() {
     this.title.setTitle('AI-Powered Blogging Platform');
@@ -110,7 +116,7 @@ export class AiBlogGeneratorComponent implements OnInit {
   }
 
   fetchBlogPosts() {
-    this.http.get<any[]>(this.postsApiUrl).subscribe(
+    this.http.get<any[]>(`${environment.baseurl}/posts`).subscribe(
       (response) => {
         this.blogPosts = response;
       },
@@ -120,7 +126,7 @@ export class AiBlogGeneratorComponent implements OnInit {
 
   deletePost(postId: string) {
     if (confirm('Are you sure you want to delete this post?')) {
-      this.http.delete(`${this.postsApiUrl}/${postId}`).subscribe(
+      this.http.delete(`${environment.baseurl}/posts/${postId}`).subscribe(
         () => {
           this.blogPosts = this.blogPosts.filter(post => post.id !== postId);
           console.log('Post deleted successfully');
@@ -136,7 +142,7 @@ export class AiBlogGeneratorComponent implements OnInit {
     const updatedContent = prompt('Edit Content:', post.content);
     
     if (updatedTitle !== null && updatedContent !== null) {
-      this.http.put(`${this.apiUrl}/posts/${post.id}`, { title: updatedTitle, content: updatedContent }).subscribe(
+      this.http.put(`${environment.baseurl}/posts/${post.id}`, { title: updatedTitle, content: updatedContent }).subscribe(
         updatedPost => {
           post.title = updatedTitle;
           post.content = updatedContent;
@@ -159,7 +165,7 @@ export class AiBlogGeneratorComponent implements OnInit {
         writingStyle: this.selectedWritingStyle,
         tone: this.selectedTone 
       };
-      this.http.post(`${this.postsApiUrl}/generate`, newPost).subscribe(
+      this.http.post(`${environment.baseurl}/posts/generate`, newPost).subscribe(
         (response: any) => {
           if (response && response.title && response.content) {
             this.blogPosts.unshift(response); // Add AI-generated post to the list
@@ -180,10 +186,11 @@ export class AiBlogGeneratorComponent implements OnInit {
       goal: this.selectedGoal,
       niche: this.selectedNiche,
       writingStyle: this.selectedWritingStyle,
-      tone: this.selectedTone 
+      tone: this.selectedTone,
+      description: this.description
     };
     this.isLoading = true;
-    this.http.post(`${this.postsApiUrl}/auto-generate`, data).subscribe(
+    this.http.post(`${environment.baseurl}/posts/auto-generate`, data).subscribe(
       (response: any) => {
         if (response.success) {
           this.blogPosts.unshift(response.data); // Add AI-generated post to the list
@@ -200,6 +207,19 @@ export class AiBlogGeneratorComponent implements OnInit {
         this.isLoading = false;
       }
     );
+  }
+
+  copyLink(post: any){
+    try{
+      if(post.slug && post.handle){
+        copyToClipboard(`${environment.baseurl}/blog/${post.handle}/${post.slug}`);
+        this.notifier.success("Link copied successfully");
+        return;
+      }  
+    }catch(e){
+      this.notifier.error("Failed to copy");
+    }
+    
   }
 
   viewPost(post: any) {
@@ -229,5 +249,26 @@ export class AiBlogGeneratorComponent implements OnInit {
     } else {
       alert('Please allow pop-ups to view the full post.');
     }
+  }
+
+  sharePost(post: any){
+    var mTxt = this.prepareWhatsappText(post);
+      this._bottomSheet.open(ShareComponent, {
+        hasBackdrop: true,
+        backdropClass: 'transparent-backdrop',
+        data: {
+          "whatsappContent": this.prepareWhatsappText(post), 
+          "smsContent": this.prepareWhatsappText(post),
+          "emailBody": this.prepareWhatsappText(post),
+          "emailSubject": this.prepareWhatsappText(post),
+          "twitterContent": this.prepareWhatsappText(post),
+          "twitterHashTags": this.prepareWhatsappText(post),
+          "instagramContent": this.prepareWhatsappText(post)
+        }
+    });
+  }
+
+  prepareWhatsappText(post){
+    return `My new blog on *"${post.title}"*. has been published. Read it here. ${environment.baseurl}/blog/${post.handle}/${post.slug}`;
   }
 }
