@@ -1,0 +1,57 @@
+<div class="center-content-container">
+  <mat-form-field>
+    <mat-label>Document Type</mat-label>
+    <mat-select [(value)]="selectedDocumentType" (selectionChange)="applySelection($event.value, 'documentType')">
+      <mat-option *ngFor="let documentType of documentTypes" [value]="documentType">
+        {{ documentType }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Language</mat-label>
+    <mat-select [(value)]="selectedLanguage" (selectionChange)="applySelection($event.value, 'language')">
+      <mat-option *ngFor="let language of languages" [value]="language">
+        {{ language }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+  <form [formGroup]="form">
+    <div *ngFor="let field of fields">
+      <mat-form-field appearance="fill" class="form-field full-width">
+        <mat-label>{{ field.fieldLabel }}</mat-label>
+        
+        <!-- Text and Email Fields -->
+        <input 
+          *ngIf="field.fieldType === 'text' || field.fieldType === 'email'"
+          matInput
+          [formControlName]="field.fieldName"
+          [placeholder]="field.fieldPlaceholder"
+          [type]="field.fieldType"
+          [required]="field.isMandatory" />
+
+        <!-- Textarea Fields -->
+        <textarea 
+          *ngIf="field.fieldType === 'textarea'"
+          matInput
+          [formControlName]="field.fieldName"
+          [placeholder]="field.fieldPlaceholder"
+          [required]="field.isMandatory"></textarea>
+
+        <!-- Field Description -->
+        <mat-hint *ngIf="field.fieldDescription" class="field-description">
+          {{ field.fieldDescription }}
+        </mat-hint>
+
+        <!-- Error Message -->
+        <mat-error *ngIf="form.get(field.fieldName)?.invalid && form.get(field.fieldName)?.touched">
+          This field is required.
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="flex-row row-space-around">
+      <button mat-raised-button color="primary" (click)="generateContent()">Generate Content</button>
+      <button mat-raised-button [disabled]="form.invalid" color="primary">Submit</button>
+    </div>
+  </form>
+</div>

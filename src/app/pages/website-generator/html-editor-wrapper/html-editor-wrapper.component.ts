@@ -64,8 +64,9 @@ export class HtmlEditorWrapperComponent implements OnInit {
             this.authService.saveJsonInLocaLStorage(page.id, page);
             this.authService.storeValue("selectedPageId", page.id);
             this.selectedPath = page['path'];
-            this.editableHtml = page['html']; //this.sanitizer.bypassSecurityTrustHtml();
+             //this.sanitizer.bypassSecurityTrustHtml();
             this.sanitizedHtml = this.sanitizePreviewHTML(page['html']);
+            this.editableHtml = this.sanitizedHtml;
           }else{
             this.notifier.error("Failed to find the page");
           }

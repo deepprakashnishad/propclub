@@ -1,3 +1,5 @@
+import html2pdf from 'html2pdf.js';
+
 export function copyToClipboard(text: string): void {
   if (navigator && navigator.clipboard) {
     navigator.clipboard.writeText(text)
@@ -25,4 +27,44 @@ export function copyToClipboard(text: string): void {
 
     document.body.removeChild(textarea);
   }
+}
+
+
+export function downloadPdf(htmlContent: string, fileName: string = 'document.pdf') {
+  const element = document.createElement('div');
+  element.innerHTML = htmlContent;
+
+  const opt = {
+    margin:       0.5,
+    filename:     fileName,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2 },
+    jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(element).save();
+}
+
+export function downloadWord(htmlContent: string, fileName: string = 'document.doc') {
+  const header = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' 
+          xmlns:w='urn:schemas-microsoft-com:office:word' 
+          xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'><title>Export HTML to Word</title></head>
+      <body>`;
+  const footer = `</body></html>`;
+
+  const sourceHTML = header + htmlContent + footer;
+
+  const blob = new Blob(['\ufeff', sourceHTML], {
+    type: 'application/msword',
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }

@@ -1,0 +1,59 @@
+<div class="color-picker-panel">
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="openPreviewInTab()"
+  >
+    Preview
+  </button>
+  <!-- <button
+    mat-raised-button
+    color="primary"
+    (click)="deploy()"
+  >
+    Deploy
+  </button> -->
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="download()"
+  >
+    Download HTML
+  </button>
+
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="toggleEditor()"
+  >
+    <span *ngIf="!isHtmlEditor">Edit HTML</span>
+    <span *ngIf="isHtmlEditor">Edit Page Inline</span>
+  </button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="exportToDocx()"
+  >
+    Download In Word Format
+  </button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="printToPdf()"
+  >
+    Print to Pdf
+  </button>
+</div>
+
+
+<app-page-editor
+	*ngIf="!isHtmlEditor"
+  	[htmlContent]="editableHtml"
+  	(htmlUpdated)="onHtmlUpdated($event)"
+    ></app-page-editor>
+
+<app-html-editor-preview
+	*ngIf="isHtmlEditor"
+  	[html]="sanitizedHtml"
+  	(htmlUpdated)="onHtmlUpdated($event)"
+    ></app-html-editor-preview>

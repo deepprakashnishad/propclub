@@ -21,6 +21,7 @@
 		  </button>
 
 		  <button class="web-nav-menu" mat-button (click)="navigateTo('/blogger')">Blogger</button>
+		  <button class="web-nav-menu" mat-button (click)="navigateTo('/document-info-collector')">Document Builder</button>
 		  <!-- Services Menu Trigger -->
 		  <!-- <button class="web-nav-menu" mat-button [matMenuTriggerFor]="servicesMenu">
 		    Services
@@ -85,11 +86,11 @@
 		<button *ngIf="isLoggedIn" mat-button class="mobPageLink" (click)="navigateTo('/profile')">
 			{{"NAV.PROFILE" | translate}}
 		</button>
-		<button mat-button class="mobPageLink" (click)="navigateTo('/blogger')">Blogger</button>
 		<button mat-button class="mobPageLink" (click)="navigateTo('/about-us')">
 			{{"NAV.ABOUT_US" | translate}}
 		</button>
-		
+		<button mat-button class="mobPageLink" (click)="navigateTo('/blogger')">Blogger</button>
+		<button class="mobPageLink" mat-button (click)="navigateTo('/document-info-collector')">Document Builder</button>
 		<!-- <button mat-button *ngIf="pwa.promptEvent" class="mobPageLink" (click)="installPwa()">
 			{{"NAV.INSTALL" | translate}}
 		</button> -->

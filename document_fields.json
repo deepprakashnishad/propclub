@@ -1,0 +1,92 @@
+[
+  {
+    "documentType": "resume",
+    "fieldName": "fullName",
+    "fieldLabel": "Full Name",
+    "fieldType": "text",
+    "isMandatory": true,
+    "fieldDescription": "Enter your full name as per official documents.",
+    "fieldPlaceholder": "John Doe"
+  },
+  {
+    "documentType": "resume",
+    "fieldName": "email",
+    "fieldLabel": "Email Address",
+    "fieldType": "email",
+    "isMandatory": true,
+    "fieldDescription": "Enter a valid email address where you can be contacted.",
+    "fieldPlaceholder": "example@domain.com"
+  },
+  {
+    "documentType": "resume",
+    "fieldName": "phoneNumber",
+    "fieldLabel": "Phone Number",
+    "fieldType": "text",
+    "isMandatory": true,
+    "fieldDescription": "Provide your contact number.",
+    "fieldPlaceholder": "+1 234 567 890"
+  },
+  {
+    "documentType": "resume",
+    "fieldName": "address",
+    "fieldLabel": "Address",
+    "fieldType": "textarea",
+    "isMandatory": false,
+    "fieldDescription": "Optional. Provide your home address.",
+    "fieldPlaceholder": "123 Main St, City, Country"
+  },
+  {
+    "documentType": "resume",
+    "fieldName": "skills",
+    "fieldLabel": "Skills",
+    "fieldType": "textarea",
+    "isMandatory": false,
+    "fieldDescription": "Optional. List your key skills.",
+    "fieldPlaceholder": "JavaScript, Python, SQL, etc."
+  },
+  {
+    "documentType": "application",
+    "fieldName": "applicantName",
+    "fieldLabel": "Applicant Name",
+    "fieldType": "text",
+    "isMandatory": true,
+    "fieldDescription": "Enter your full name.",
+    "fieldPlaceholder": "John Doe"
+  },
+  {
+    "documentType": "application",
+    "fieldName": "positionAppliedFor",
+    "fieldLabel": "Position Applied For",
+    "fieldType": "text",
+    "isMandatory": true,
+    "fieldDescription": "Specify the job position you are applying for.",
+    "fieldPlaceholder": "Software Developer"
+  },
+  {
+    "documentType": "legalDocument",
+    "fieldName": "clientName",
+    "fieldLabel": "Client Name",
+    "fieldType": "text",
+    "isMandatory": true,
+    "fieldDescription": "Enter the name of the client.",
+    "fieldPlaceholder": "Jane Doe"
+  },
+  {
+    "documentType": "legalDocument",
+    "fieldName": "legalMatter",
+    "fieldLabel": "Legal Matter",
+    "fieldType": "textarea",
+    "isMandatory": true,
+    "fieldDescription": "Provide a brief description of the legal matter.",
+    "fieldPlaceholder": "Breach of contract"
+  },
+  {
+    "documentType": "legalDocument",
+    "fieldName": "dateOfIssue",
+    "fieldLabel": "Date of Issue",
+    "fieldType": "date",
+    "isMandatory": true,
+    "fieldDescription": "Enter the date when the document is issued.",
+    "fieldPlaceholder": "2025-04-25"
+  }
+]

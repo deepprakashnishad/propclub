@@ -8,6 +8,8 @@ import { AddEditPropertyComponent } from './pages/property/add-edit-property/add
 import { PropertyViewerComponent } from './pages/property/property-viewer/property-viewer.component';
 import { PropertyListComponent } from './pages/property/property-list/property-list.component';
 import { AiBlogGeneratorComponent } from './pages/ai-blog-generator/ai-blog-generator.component';
+import { DynamicFormComponent } from './pages/document-builder/dynamic-form.component';
+import { DocumentEditorWrapperComponent } from './pages/document-builder/document-editor-wrapper/document-editor-wrapper.component';
 import { RegisterTemplateComponent } from './pages/website-generator/register-template/register-template.component';
 import { TemplateListComponent } from './pages/website-generator/template-list/template-list.component';
 import { GenerateFromTemplateComponent } from './pages/website-generator/generate-from-template/generate-from-template.component';
@@ -44,6 +46,17 @@ export const routes: Routes = [
     component: AiBlogGeneratorComponent,
     canActivate: [AuthGuardService],
     data: {title: 'Create Blog', permissions: [], isLoggedIn: true}
+  },
+  { 
+    path: 'document-info-collector', 
+    component: DynamicFormComponent,
+    canActivate: [AuthGuardService],
+    data: {title: 'User Info', permissions: [], isLoggedIn: true}
+  },
+  { 
+    path: 'document/editor', 
+    component: DocumentEditorWrapperComponent,
+    data: {title: 'Document Editor', permissions: [], isLoggedIn: true}
   },
   { 
     path: 'website/register-template', 
