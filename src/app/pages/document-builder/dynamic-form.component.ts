@@ -1,6 +1,8 @@
 import { Component, Inject, OnInit } from '@angular/core';
+import { animate, state, style, transition, trigger } from '@angular/animations';
+
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
@@ -35,7 +37,18 @@ const docDB = [
   standalone: true,
   imports: [MaterialModules, SharedModule],
   templateUrl: './dynamic-form.component.html',
-  styleUrls: []
+  styleUrls: ['./dynamic-form.component.scss'],
+  animations: [
+    trigger('cardHover', [
+      state('normal', style({
+        transform: 'scale(1)'
+      })),
+      state('hovered', style({
+        transform: 'scale(1.03)'
+      })),
+      transition('normal <=> hovered', animate('200ms ease-in-out'))
+    ])
+  ]
 })
 export class DynamicFormComponent implements OnInit {
   selectedDocumentType: string = 'Resume'; // example document type
@@ -60,7 +73,11 @@ export class DynamicFormComponent implements OnInit {
     'Bank Application'
   ];
 
-
+  selectedTool: any;
+  searchTerm = '';
+  tools: any[] = []; // Populate this with your actual tools data
+  filteredTools: any[] = [];
+  selectedToolId: string;
   constructor(
     private fb: FormBuilder, 
     private meta: Meta,
@@ -69,19 +86,79 @@ export class DynamicFormComponent implements OnInit {
     private _bottomSheet: MatBottomSheet,
     private documentService: DocumentService,
     private router: Router,
+    private activatedRoute: ActivatedRoute,
     private authService: AuthenticationService,
     private http: HttpClient
   ) {}
 
   ngOnInit(): void {
-    this.getFieldsForDocumentType();
+    try{
+      this.activatedRoute.paramMap.subscribe(params => {
+        const toolId = params.get('toolId');
+        this.selectedToolId = toolId;
+        if(toolId){
+          this.getToolDetails(toolId);
+          this.getFieldsForDocumentType(toolId);
+        }else{
+          // Redirect to tools index page
+          this.getToolList();
+        }
+      });
+    }catch(e){
+      console.log(e);
+    }
+  }
+
+  getToolList(){
+    this.documentService.getToolList().subscribe(result=>{
+
+      if(result.success){
+        this.tools = result['tools'];
+        this.filteredTools = [...this.tools];
+      }else{
+        this.notifier.error("Failed to fetch tool list");
+      }
+      
+    })
+  }
+
+  filterTools() {
+    if (!this.searchTerm) {
+      this.filteredTools = [...this.tools];
+    } else {
+      this.filteredTools = this.tools.filter(tool =>
+        tool.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        tool.description.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        tool.category.toLowerCase().includes(this.searchTerm.toLowerCase())
+      );
+    }
+  }
+
+  hoverCard(tool: any) {
+    tool.hover = true;
+  }
+
+  unhoverCard(tool: any) {
+    tool.hover = false;
+  }
+
+  getToolDetails(toolId){
+    this.documentService.getToolDetails(toolId).subscribe(tool=>{
+      this.selectedTool = tool;
+    })
   }
 
   // Fetch the field configuration for the selected document type
-  getFieldsForDocumentType() {
-    this.documentService.getFieldsForDocumentType(this.selectedDocumentType).subscribe(fields=>{
-      this.fields = fields;
-      this.createForm(fields);
+  getFieldsForDocumentType(toolId) {
+    this.documentService.getFieldsForDocumentType(toolId).subscribe(fields=>{
+      if(fields.length>0){
+        this.fields = fields;
+        this.createForm(fields);  
+      }else{
+        this.notifier.error("Something went wrong with the tool. Try out some other tools.");
+        this.router.navigate(['/document-info-collector']);
+      }
+      
     });
   }
 
@@ -143,5 +220,9 @@ export class DynamicFormComponent implements OnInit {
         }
       });
     }
+  }
+
+  navigateTo(toolId){
+    this.router.navigate(['/document-info-collector', toolId]);
   }
 }

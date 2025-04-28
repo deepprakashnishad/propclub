@@ -54,6 +54,12 @@ export const routes: Routes = [
     data: {title: 'User Info', permissions: [], isLoggedIn: true}
   },
   { 
+    path: 'document-info-collector/:toolId', 
+    component: DynamicFormComponent,
+    canActivate: [AuthGuardService],
+    data: {title: 'User Info', permissions: [], isLoggedIn: true}
+  },
+  { 
     path: 'document/editor', 
     component: DocumentEditorWrapperComponent,
     data: {title: 'Document Editor', permissions: [], isLoggedIn: true}

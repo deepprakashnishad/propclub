@@ -41,6 +41,23 @@ export class DocumentService {
     return null;
   }
 
+  getToolDetails(toolId): Observable<any> {
+    if(toolId){
+      var url=`${environment.baseurl}/tool/${toolId}`;  
+      return this.http.get<any>(url)
+      .pipe(
+        catchError(this.handleError('Get tool details', null)));
+    }
+    return null;
+  }
+
+  getToolList(): Observable<any> {
+    var url=`${environment.baseurl}/tool/list`;  
+    return this.http.get<any>(url)
+    .pipe(
+      catchError(this.handleError('Get tool list', null)));
+  }
+
   private handleError<T> (operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
       // Let the app keep running by returning an empty result.
