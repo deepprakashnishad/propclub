@@ -17,6 +17,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatRadioModule} from '@angular/material/radio';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatChipsModule} from '@angular/material/chips';
 import {MatBottomSheetModule} from '@angular/material/bottom-sheet';
@@ -44,6 +45,7 @@ export const MaterialModules = [
   MatProgressBarModule,
   MatButtonToggleModule,
   MatCheckboxModule,
+  MatRadioModule,
   MatDatepickerModule,
   MatChipsModule,
   MatBottomSheetModule,

@@ -9,6 +9,7 @@ import { PropertyViewerComponent } from './pages/property/property-viewer/proper
 import { PropertyListComponent } from './pages/property/property-list/property-list.component';
 import { AiBlogGeneratorComponent } from './pages/ai-blog-generator/ai-blog-generator.component';
 import { DynamicFormComponent } from './pages/document-builder/dynamic-form.component';
+import { ToolComponent } from './pages/document-builder/tool/tool.component';
 import { DocumentEditorWrapperComponent } from './pages/document-builder/document-editor-wrapper/document-editor-wrapper.component';
 import { RegisterTemplateComponent } from './pages/website-generator/register-template/register-template.component';
 import { TemplateListComponent } from './pages/website-generator/template-list/template-list.component';
@@ -49,13 +50,13 @@ export const routes: Routes = [
   },
   { 
     path: 'document-info-collector', 
-    component: DynamicFormComponent,
+    component: ToolComponent,
     canActivate: [AuthGuardService],
     data: {title: 'User Info', permissions: [], isLoggedIn: true}
   },
   { 
     path: 'document-info-collector/:toolId', 
-    component: DynamicFormComponent,
+    component: ToolComponent,
     canActivate: [AuthGuardService],
     data: {title: 'User Info', permissions: [], isLoggedIn: true}
   },

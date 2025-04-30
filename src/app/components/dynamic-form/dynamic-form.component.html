@@ -1,0 +1,77 @@
+<div class="center-content-container" *ngIf="fields?.length">
+  <form [formGroup]="form">
+    <ng-container *ngFor="let field of fields">
+      <mat-form-field appearance="fill" class="form-field full-width" *ngIf="['text', 'email', 'textarea'].includes(field.fieldType)">
+        <mat-label>{{ field.fieldLabel }}</mat-label>
+
+        <!-- Input fields -->
+        <input
+          *ngIf="field.fieldType === 'text' || field.fieldType === 'email'"
+          matInput
+          [formControlName]="field.fieldName"
+          [type]="field.fieldType"
+          [placeholder]="field.fieldPlaceholder"
+          [required]="field.isMandatory" />
+
+        <!-- Textarea -->
+        <textarea
+          *ngIf="field.fieldType === 'textarea'"
+          matInput
+          [formControlName]="field.fieldName"
+          [placeholder]="field.fieldPlaceholder"
+          [required]="field.isMandatory"></textarea>
+
+        <mat-hint *ngIf="field.fieldDescription">{{ field.fieldDescription }}</mat-hint>
+        <mat-error *ngIf="form.get(field.fieldName)?.invalid && form.get(field.fieldName)?.touched">
+          This field is required.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Dropdown -->
+      <mat-form-field *ngIf="field.fieldType === 'dropdown' || field.fieldType === 'select'" class="form-field full-width">
+        <mat-label>{{ field.fieldLabel }}</mat-label>
+        <mat-select [formControlName]="field.fieldName" [placeholder]="field.fieldPlaceholder">
+          <mat-option *ngFor="let option of field.options" [value]="option">{{ option }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Radio -->
+      <div *ngIf="field.fieldType === 'radio'" class="form-field">
+        <label>{{ field.fieldLabel }}</label>
+        <mat-radio-group [formControlName]="field.fieldName">
+          <mat-radio-button *ngFor="let option of field.options" [value]="option">{{ option }}</mat-radio-button>
+        </mat-radio-group>
+      </div>
+
+      <!-- Checkbox -->
+      <div *ngIf="field.fieldType === 'checkbox'" class="form-field">
+        <label>{{ field.fieldLabel }}</label>
+        <mat-checkbox
+          *ngFor="let option of field.options"
+          [checked]="form.value[field.fieldName]?.includes(option)"
+          (change)="onCheckboxChange($event, field.fieldName, option)">
+          {{ option }}
+        </mat-checkbox>
+      </div>
+    </ng-container>
+
+    <!-- Action Buttons -->
+    <div class="flex-row row-space-around">
+      <!-- Custom Action Buttons -->
+      <button *ngFor="let btn of buttons"
+              mat-raised-button
+              [color]="btn.color || 'primary'"
+              (click)="handleButtonClick(btn.type)">
+        {{ btn.label }}
+      </button>
+
+      <!-- Reset Button -->
+      <button *ngIf="resetVisible"
+              mat-raised-button
+              [color]="resetColor || 'warn'"
+              (click)="resetForm()">
+        {{ resetLabel || 'Reset' }}
+      </button>
+    </div>
+  </form>
+</div>

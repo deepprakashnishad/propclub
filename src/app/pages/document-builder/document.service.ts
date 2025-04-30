@@ -41,6 +41,14 @@ export class DocumentService {
     return null;
   }
 
+  generateContentByTool(data): Observable<any> {
+    var url=`${environment.baseurl}/tool/generate-content`;  
+    return this.http.post<any>(url, data)
+    .pipe(
+      catchError(this.handleError('Get fields by document type', null)));
+    return null;
+  }
+
   getToolDetails(toolId): Observable<any> {
     if(toolId){
       var url=`${environment.baseurl}/tool/${toolId}`;  
