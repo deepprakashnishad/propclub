@@ -1,6 +1,7 @@
 <div class="center-content-container" *ngIf="fields?.length">
   <form [formGroup]="form">
     <ng-container *ngFor="let field of fields">
+      <!-- Text, Email, and Textarea Fields -->
       <mat-form-field appearance="fill" class="form-field full-width" *ngIf="['text', 'email', 'textarea'].includes(field.fieldType)">
         <mat-label>{{ field.fieldLabel }}</mat-label>
 
@@ -30,17 +31,68 @@
       <!-- Dropdown -->
       <mat-form-field *ngIf="field.fieldType === 'dropdown' || field.fieldType === 'select'" class="form-field full-width">
         <mat-label>{{ field.fieldLabel }}</mat-label>
-        <mat-select [formControlName]="field.fieldName" [placeholder]="field.fieldPlaceholder">
+        <mat-select [formControlName]="field.fieldName" [placeholder]="field.fieldPlaceholder" [required]="field.isMandatory">
           <mat-option *ngFor="let option of field.options" [value]="option">{{ option }}</mat-option>
         </mat-select>
+        <mat-error *ngIf="form.get(field.fieldName)?.invalid && form.get(field.fieldName)?.touched">
+          This field is required.
+        </mat-error>
       </mat-form-field>
+
+      <!-- Date Picker -->
+      <mat-form-field *ngIf="field.fieldType === 'date'" appearance="fill" class="form-field full-width">
+        <mat-label>{{ field.fieldLabel }}</mat-label>
+        <input
+          matInput
+          [matDatepicker]="picker"
+          [formControlName]="field.fieldName"
+          [placeholder]="field.fieldPlaceholder"
+          [required]="field.isMandatory" />
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <mat-error *ngIf="form.get(field.fieldName)?.invalid && form.get(field.fieldName)?.touched">
+          This field is required.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- DateTime Picker -->
+      <div *ngIf="field.fieldType === 'datetime'" class="form-field full-width" [formGroup]="form">
+        <mat-form-field appearance="fill" class="half-width">
+          <mat-label>{{ field.fieldLabel }} - Date</mat-label>
+          <input
+            matInput
+            [matDatepicker]="dtPicker"
+            [formControlName]="field.fieldName + '_date'"
+            placeholder="Choose date"
+            [required]="field.isMandatory" />
+          <mat-datepicker-toggle matSuffix [for]="dtPicker"></mat-datepicker-toggle>
+          <mat-datepicker #dtPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="half-width">
+          <mat-label>{{ field.fieldLabel }} - Time</mat-label>
+          <input
+            matInput
+            type="time"
+            [formControlName]="field.fieldName + '_time'"
+            [required]="field.isMandatory" />
+        </mat-form-field>
+
+        <mat-error *ngIf="(form.get(field.fieldName + '_date')?.invalid || form.get(field.fieldName + '_time')?.invalid) && 
+                         (form.get(field.fieldName + '_date')?.touched || form.get(field.fieldName + '_time')?.touched)">
+          This field is required.
+        </mat-error>
+      </div>
 
       <!-- Radio -->
       <div *ngIf="field.fieldType === 'radio'" class="form-field">
         <label>{{ field.fieldLabel }}</label>
-        <mat-radio-group [formControlName]="field.fieldName">
+        <mat-radio-group [formControlName]="field.fieldName" [required]="field.isMandatory">
           <mat-radio-button *ngFor="let option of field.options" [value]="option">{{ option }}</mat-radio-button>
         </mat-radio-group>
+        <mat-error *ngIf="form.get(field.fieldName)?.invalid && form.get(field.fieldName)?.touched">
+          This field is required.
+        </mat-error>
       </div>
 
       <!-- Checkbox -->
@@ -52,14 +104,18 @@
           (change)="onCheckboxChange($event, field.fieldName, option)">
           {{ option }}
         </mat-checkbox>
+        <mat-error *ngIf="form.get(field.fieldName)?.invalid && form.get(field.fieldName)?.touched">
+          At least one option must be selected.
+        </mat-error>
       </div>
     </ng-container>
-
+    
     <!-- Action Buttons -->
     <div class="flex-row row-space-around">
       <!-- Custom Action Buttons -->
       <button *ngFor="let btn of buttons"
               mat-raised-button
+              [disabled]="form.invalid"
               [color]="btn.color || 'primary'"
               (click)="handleButtonClick(btn.type)">
         {{ btn.label }}

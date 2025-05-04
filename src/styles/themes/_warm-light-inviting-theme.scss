@@ -160,6 +160,7 @@ mat-card.mdc-card {
   border-radius: 24px;
   padding: 0 24px;
   transition: all 0.3s ease;
+  color: white;
   background: #04746a;  /* fallback for old browsers */
   background: -webkit-linear-gradient(to left, #d73e22 60%, #f7ca01);  /* Chrome 10-25, Safari 5.1-6 */
   background: linear-gradient(to left, #d73e22 60%, #f7ca01);
@@ -172,7 +173,7 @@ mat-card.mdc-card {
   border-radius: 24px;
   padding: 0 24px;
   transition: all 0.3s ease;
-  color: white;
+  color: white !important;
   background: #3978f2;  /* fallback for old browsers */
   background: -webkit-linear-gradient(to left, #3978f2 60%, #98dde9);  /* Chrome 10-25, Safari 5.1-6 */
   background: linear-gradient(to left, #3978f2 60%, #98dde9);
