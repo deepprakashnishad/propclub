@@ -66,7 +66,7 @@
       <mat-tab label="{{'SIGNUP_FORM.NEW_USER'|translate}}? {{'SIGNUP_FORM.SIGNUP' | translate}}">
         <mat-card>
           <form [formGroup]="cardForm" fxLayout="column">
-            <div *ngIf="formStep === 1" class="form-step">
+            <div *ngIf="formStep === 1" [formGroup]="step1Form" class="form-step">
               <p class="h4" fxFlexAlign="center">{{'SIGNUP_FORM.SIGNUP' | translate}}</p>
 
               <mat-form-field appearance="outline" class="full-width">
@@ -95,7 +95,7 @@
               </mat-form-field>
               <div><button class="full-width" mat-raised-button color="primary" (click)="nextStep()">Next</button></div>
             </div>
-            <div *ngIf="formStep === 2" class="form-step">
+            <div *ngIf="formStep === 2" [formGroup]="step2Form" class="form-step">
               <app-pincode-fetcher (areaSelected)="areaSelected($event)" class="full-width"></app-pincode-fetcher>
               <app-person-exact-match (personSelected)="referrerSelected($event)" [mobileNumber]="this.referrerMobile" inputLabel="{{'SIGNUP_FORM.REFERRER' | translate}}" 
               errorLabel="{{'SHARED.SELECT_PERSON_PROMPT'|translate}}" [isMandatory]="true" class="full-width"></app-person-exact-match>
@@ -104,7 +104,7 @@
                 <button mat-raised-button color="primary" (click)="nextStep()">Next</button>
               </div>
             </div>
-            <div *ngIf="formStep === 3" class="form-step">
+            <div *ngIf="formStep === 3" [formGroup]="step3Form" class="form-step">
               <!-- Material input password -->
               <mat-form-field class="password full-width" appearance="outline">
                 <input [type]="hide?'password':'text'" id="materialFormCardPasswordEx" formControlName="materialFormCardPasswordEx" class="form-control" matInput placeholder="{{'SIGNUP_FORM.PASSWORD' | translate}}" (keyup.enter)="onSubmit()" />
@@ -126,7 +126,10 @@
               <div class="tnc-link" (click)="openTnC()">{{'SIGNUP_FORM.TNC' | translate}}</div>
               <!-- <mat-error *ngIf="!referrer">Please select referrer</mat-error> -->
               <div *ngIf="true">
-                <button mat-raised-button color="accent" class="cta-final" (click)="onSubmit()" type="reset" [disabled]="cardForm.invalid">Complete Registration</button>
+                <div class="flex-row row-space-around">
+                  <button mat-stroked-button (click)="prevStep()">Back</button>
+                  <button mat-raised-button color="accent" class="cta-final" (click)="onSubmit()" type="reset" [disabled]="cardForm.invalid">Complete Registration</button>
+                </div>
                 <!-- <button class="full-width" mat-raised-button type="reset" [disabled]="cardForm.invalid" color="primary" (click)="onSubmit();"> {{'SIGNUP_FORM.REGISTER'|translate}}</button>-->
               </div>
             </div>

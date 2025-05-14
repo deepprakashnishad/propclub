@@ -13,7 +13,7 @@ import {Property} from './property';
 })
 export class PropertyService {
 
-  private propertyUrl:string = environment.baseurl+'/RealEstate';;
+  private propertyUrl:string = environment.baseurl+'/RealEstate';
 
   constructor(
     private http: HttpClient,

@@ -1,7 +1,7 @@
 /**
-* Warm & Inviting Angular Material Theme
-* Designed to create a comfortable, engaging user experience
-*/
+ * Warm & Inviting Angular Material Theme (Refactored)
+ * Easily customizable via SCSS variables
+ */
 
 @use '@angular/material' as mat;
 
@@ -10,14 +10,32 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&display=swap');
 
-// Primary color palette (warm terracotta)
+// === COLOR VARIABLES ===
+$color-background-main: #fff9f5;
+$color-background-secondary: #f9dfc5;
+
+$color-card-gradient-start: #fff9f5;
+$color-card-gradient-end: #ffefdf;
+
+$color-toolbar-background: #ffffff;
+
+$color-primary-gradient-start: #d73e22;
+$color-primary-gradient-end: #2986cc;
+
+$color-accent-gradient-start: #3978f2;
+$color-accent-gradient-end: #98dde9;
+
+$color-warn-gradient-start: #ff5f6d;
+$color-warn-gradient-end: #ffa3ab;
+
+// === PALETTES ===
 $primary-palette: (
   50: #fae8e5,
   100: #f3c6bd,
   200: #eba091,
   300: #e37964,
   400: #dd5c43,
-  500: #d73e22,  // Main primary color
+  500: #d73e22,
   600: #d3381e,
   700: #cd3019,
   800: #c72814,
@@ -36,14 +54,13 @@ $primary-palette: (
   )
 );
 
-// Accent color palette (warm golden)
 $accent-palette: (
   50: #fff8e6,
   100: #ffedc0,
   200: #ffe196,
   300: #ffd56b,
   400: #ffcb4b,
-  500: #ffc22b,  // Main accent color
+  500: #ffc22b,
   600: #ffbc26,
   700: #ffb420,
   800: #ffac1a,
@@ -62,7 +79,6 @@ $accent-palette: (
   )
 );
 
-// Warn color palette
 $warn-palette: (
   50: #ffebee,
   100: #ffcdd2,
@@ -88,7 +104,7 @@ $warn-palette: (
   )
 );
 
-// Typography
+// === TYPOGRAPHY ===
 $fontConfig: (
   display-4: mat.m2-define-typography-level(112px, 112px, 300, 'Playfair Display', -0.0134em),
   display-3: mat.m2-define-typography-level(56px, 56px, 400, 'Playfair Display', -0.0089em),
@@ -105,7 +121,7 @@ $fontConfig: (
   input: mat.m2-define-typography-level(inherit, 1.125, 400, 'Roboto', 1.5px)
 );
 
-// Define theme
+// === THEME DEFINITION ===
 $primary: mat.m2-define-palette($primary-palette, 500, 300, 700);
 $accent: mat.m2-define-palette($accent-palette, 500, 300, 700);
 $warn: mat.m2-define-palette($warn-palette);
@@ -120,82 +136,60 @@ $theme: mat.m2-define-light-theme((
   density: 0,
 ));
 
-// Background colors
-$custom-background-color: #fff9f5;
-$custom-card-color: #fff5f0;
-$custom-app-bar-color: #ffffff;
-
-// Include theme styles
 @include mat.all-component-themes($theme);
 
-// Custom background
-body {
-  background: #fff9f5;  /* fallback for old browsers */
-  background: -webkit-linear-gradient(to bottom, #fff9f5 60%, #f9dfc5);  /* Chrome 10-25, Safari 5.1-6 */
-  background: linear-gradient(to bottom, #fff9f5 60%, #f9dfc5);
+// === BUTTON GRADIENT MIXIN ===
+$gradients: (
+  primary: (start: $color-primary-gradient-start, end: $color-primary-gradient-end),
+  accent: (start: $color-accent-gradient-start, end: $color-accent-gradient-end),
+  warn: (start: $color-warn-gradient-start, end: $color-warn-gradient-end),
+);
+
+@mixin gradient-button($type) {
+  $gradient: map-get($gradients, $type);
+  background: linear-gradient(to left, map-get($gradient, start) 60%, map-get($gradient, end));
+  border-radius: 24px;
+  padding: 0 24px;
+  transition: all 0.3s ease;
+  color: white;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
 }
 
-// Custom card styling
+// === GLOBAL STYLES ===
+body {
+  background: $color-background-main;
+  background: linear-gradient(to bottom, $color-background-main 50%, $color-background-secondary);
+}
+
 mat-card.mdc-card {
-  background: #fff9f5;  /* fallback for old browsers */
-  background: -webkit-linear-gradient(to bottom, #fff9f5 60%, #ffefdf);  /* Chrome 10-25, Safari 5.1-6 */
-  background: linear-gradient(to bottom, #fff9f5 60%, #ffefdf);
+  background: linear-gradient(to bottom, $color-card-gradient-start 60%, $color-card-gradient-end);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: box-shadow 0.3s ease;
-  
+
   &:hover {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   }
 }
 
-// Custom toolbar styling
 .mat-toolbar {
-  background-color: $custom-app-bar-color;
+  background-color: $color-toolbar-background;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-// Custom button styling
 .mat-mdc-raised-button.mat-primary {
-  border-radius: 24px;
-  padding: 0 24px;
-  transition: all 0.3s ease;
-  color: white;
-  background: #04746a;  /* fallback for old browsers */
-  background: -webkit-linear-gradient(to left, #d73e22 60%, #f7ca01);  /* Chrome 10-25, Safari 5.1-6 */
-  background: linear-gradient(to left, #d73e22 60%, #f7ca01);
-  &:hover {
-    transform: translateY(-2px);
-  }
+  @include gradient-button(primary);
 }
-
 .mat-mdc-raised-button.mat-accent {
-  border-radius: 24px;
-  padding: 0 24px;
-  transition: all 0.3s ease;
-  color: white !important;
-  background: #3978f2;  /* fallback for old browsers */
-  background: -webkit-linear-gradient(to left, #3978f2 60%, #98dde9);  /* Chrome 10-25, Safari 5.1-6 */
-  background: linear-gradient(to left, #3978f2 60%, #98dde9);
-  &:hover {
-    transform: translateY(-2px);
-  }
+  @include gradient-button(accent);
 }
-
 .mat-mdc-raised-button.mat-warn {
-  border-radius: 24px;
-  padding: 0 24px;
-  transition: all 0.3s ease;
-  color: white;
-  background: #ff5f6d;  /* fallback for old browsers */
-  background: -webkit-linear-gradient(to left, #ff5f6d 60%, #ffa3ab);  /* Chrome 10-25, Safari 5.1-6 */
-  background: linear-gradient(to left, #ff5f6d 60%, #ffa3ab);
-  &:hover {
-    transform: translateY(-2px);
-  }
+  @include gradient-button(warn);
 }
 
-// Custom form field styling
 .mat-form-field-appearance-outline .mat-form-field-outline {
   color: rgba(0, 0, 0, 0.1);
 }
@@ -204,18 +198,17 @@ mat-card.mdc-card {
   color: mat.m2-get-color-from-palette($primary-palette, 500);
 }
 
-// Custom progress spinner
-.mat-progress-spinner circle, .mat-spinner circle {
+.mat-progress-spinner circle,
+.mat-spinner circle {
   stroke: mat.m2-get-color-from-palette($primary-palette, 500);
 }
 
-// Custom snackbar
 .mat-snack-bar-container {
   &.success {
     background-color: mat.m2-get-color-from-palette($primary-palette, 500);
     color: white;
   }
-  
+
   &.error {
     background-color: mat.m2-get-color-from-palette($warn-palette, 500);
     color: white;

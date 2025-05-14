@@ -1,18 +1,18 @@
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, ParamMap } from '@angular/router';
-import { CounterService } from '../../services/counter.service'; // Import Counter Service
+import { CounterService } from '../../services/counter.service';
 import { NotifierService } from '../../services/notifier.service';
 import { AddressService } from '../../services/address.service';
 import { AuthenticationService } from './../../services/auth-services/authentication.service';
 import { AuthResponse } from './../../services/auth-services/auth-response';
-import { FormBuilder, FormGroup, FormControl, FormsModule, ReactiveFormsModule, Validators, ValidatorFn, ValidationErrors} from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators, ValidatorFn, ValidationErrors } from '@angular/forms';
 import { MaterialModules } from './../../../material.module';
 import { Observable } from 'rxjs';
-import { switchMap, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { PincodeFetcherComponent } from './../../components/address/pincode-fetcher/pincode-fetcher.component';
-import { PersonExactMatchComponent} from './../../components/person/person-exact-match/person-exact-match.component';
+import { PersonExactMatchComponent } from './../../components/person/person-exact-match/person-exact-match.component';
 import { Address } from './../../components/address/address';
 import { SharedModule } from '../../shared.module';
 
@@ -20,11 +20,10 @@ const MismatchPasswordValidator: ValidatorFn = (fg: FormGroup): ValidationErrors
   const pass = fg.get('materialFormCardPasswordEx');
   const confirmPass = fg.get('materialFormCardConfirmPass');
 
-  if (pass.pristine || confirmPass.pristine) {
+  if (!pass || !confirmPass || pass.pristine || confirmPass.pristine) {
     return null;
   }
-  var result = pass && confirmPass && pass.value === confirmPass.value ? null : {passwordMismatched: true};
-
+  const result = pass.value === confirmPass.value ? null : { passwordMismatched: true };
   confirmPass.setErrors(result);
   return result;
 };
@@ -47,44 +46,44 @@ const MismatchPasswordValidator: ValidatorFn = (fg: FormGroup): ValidationErrors
     trigger('slideInRight', [
       state('void', style({ opacity: 0, transform: 'translateX(50px)' })),
       transition('void => *', [animate('0.8s ease-in-out')]),
-    ]),
+    ])
   ]
 })
 export class JoinUsComponent implements OnInit {
   successfulDeals: number = 0;
   formStep: number = 1;
-  // name: string = "";
-  // mobile: string = "";
-  // email: string = "";
-  // password: string = "";
-  // confirmPassword: string = "";
-  // address: Address = new Address();
-
-  errors: Array<string> = [];
+  errors: string[] = [];
   cardForm: FormGroup;
   loginForm: FormGroup;
-  authResponse: AuthResponse;
+  authResponse?: AuthResponse;
   isPassword = true;
   passwordOrText = 'password';
-  hide=true;
-  private rememberMe=false;
+  hide = true;
+  private rememberMe = false;
   referrer: any;
-
   area: any = {};
-
-  referrerMobile: string;
-
+  referrerMobile: string = '';
   selectedTab: number = 0;
-
   otpSent: boolean = true;
-
   isOTPVerified: boolean = false;
-
-  address: Address;
+  address: Address = new Address();
 
   private notifier = inject(NotifierService);
   private authService = inject(AuthenticationService);
   private counterService = inject(CounterService);
+
+  // Fix 1: Properly type the form groups
+  get step1Form(): FormGroup {
+    return this.cardForm.get('step1') as FormGroup;
+  }
+
+  get step2Form(): FormGroup {
+    return this.cardForm.get('step2') as FormGroup;
+  }
+
+  get step3Form(): FormGroup {
+    return this.cardForm.get('step3') as FormGroup;
+  }
 
   constructor(
     private router: Router,
@@ -92,16 +91,26 @@ export class JoinUsComponent implements OnInit {
     private route: ActivatedRoute,
     private addressService: AddressService
   ) {
-    this.cardForm = fb.group({
-      materialFormCardNameEx: ['', [Validators.required, Validators.minLength(4)]],
-      materialFormCardEmailEx: ['', [Validators.email]],
-      materialFormCardMobile: ['', [Validators.maxLength(10), Validators.required, Validators.minLength(10), Validators.pattern('[0-9]*')]],
-      materialFormCardPasswordEx: ['', [Validators.required, Validators.minLength(4)]],
-      materialFormCardOTP: ['', [/*Validators.required, Validators.minLength(6), Validators.maxLength(6)*/]],
-      materialFormCardConfirmPass: ['', Validators.required],
-    }, {validator: MismatchPasswordValidator});
+    this.cardForm = this.fb.group({
+      step1: this.fb.group({
+        materialFormCardNameEx: ['', [Validators.required]],
+        materialFormCardMobile: [
+          '',
+          [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)],
+        ],
+        materialFormCardEmailEx: ['', [Validators.required, Validators.email]],
+      }),
+      step2: this.fb.group({
+        area: [null],
+        referrer: [null],
+      }),
+      step3: this.fb.group({
+        materialFormCardPasswordEx: ['', [Validators.required, Validators.minLength(4)]],
+        materialFormCardConfirmPass: ['', Validators.required],
+      }, { validators: MismatchPasswordValidator }),
+    });
 
-    this.loginForm = fb.group({
+    this.loginForm = this.fb.group({
       inputUsername: ['', Validators.required],
       inputPassword: ['', Validators.required],
       inputRememberMe: [false]
@@ -109,31 +118,41 @@ export class JoinUsComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Start counter animation on page load
     this.counterService.animateCounter(5000, 2000, (val) => {
       this.successfulDeals = val;
     });
 
-    const errors = this.route.paramMap.pipe(
-      map((params)=>params.get('error'))
-    );
-    this.route.queryParams.subscribe(params=>{
-      if(params['referrer'] && params['referrer'].length>10){
+    this.route.queryParams.subscribe(params => {
+      if (params['referrer'] && params['referrer'].length > 10) {
         this.referrerMobile = params['referrer'].slice(-10);  
         this.selectedTab = 1;
-      }else if(params['referrer']){
+      } else if (params['referrer']) {
         this.referrerMobile = params['referrer'];
         this.selectedTab = 1;
       }
     });
 
-    errors.subscribe(val=>{
+    this.route.paramMap.pipe(
+      map((params) => params.get('error'))
+    ).subscribe(val => {
+        if (val !== null) {
+          this.errors.push(val.toString());
+          this.notifier.error(val.toString());
+        }
+      });
+
+    const errors$ = this.route.paramMap.pipe(
+      map((params) => params.get('error'))
+    );
+    
+    errors$.subscribe(val => {
       if (val !== null) {
-        this.errors.push(val.toString())
+        this.errors.push(val.toString());
         this.notifier.error(val.toString());
       }
     });
   }
+
 
   @HostListener('window:scroll', [])
   onScroll() {
@@ -152,6 +171,12 @@ export class JoinUsComponent implements OnInit {
   }
 
   nextStep() {
+    const stepGroup = this.cardForm.get(`step${this.formStep}`) as FormGroup;
+
+    if (stepGroup.invalid) {
+      stepGroup.markAllAsTouched();
+      return;
+    }
     if (this.formStep < 3) this.formStep++;
   }
 
@@ -162,35 +187,48 @@ export class JoinUsComponent implements OnInit {
   onSubmit(): void {
     if (this.cardForm.valid) {
       this.errors = [];
-      const name = this.cardForm.get('materialFormCardNameEx').value.trim();
-      const password = this.cardForm.get('materialFormCardPasswordEx').value;
-      const email = this.cardForm.get('materialFormCardEmailEx').value?.trim();
-      const otp = this.cardForm.get('materialFormCardOTP').value?.trim();
-      var mobile = "+91" + this.cardForm.get('materialFormCardMobile').value.trim();
+      const step1 = this.cardForm.get('step1') as FormGroup;
+      const step3 = this.cardForm.get('step3') as FormGroup;
+      
+      const name = step1.get('materialFormCardNameEx')?.value?.trim();
+      const password = step3.get('materialFormCardPasswordEx')?.value;
+      const email = step1.get('materialFormCardEmailEx')?.value?.trim();
+      const mobile = "+91" + step1.get('materialFormCardMobile')?.value?.trim();
 
       this.authService.signup(
-        {name: name, password: password, email: email, mobile: mobile, parent: this.referrer, "otp": otp}
-        ).subscribe((authResponse) =>  {
+        { name, password, email, mobile, parent: this.referrer }
+      ).subscribe({
+        next: (authResponse) => {
           this.authResponse = authResponse;
-          if (authResponse) {
+          if (authResponse["success"]) {
             this.notifier.success('User successfully created');
-            this.storeData(this.authResponse);
-            this.address.mb = this.authResponse['m'];
-            this.address.n = this.authResponse['n'];
-            this.address.p = this.authResponse.id;
-            this.addressService.add(this.address).subscribe(result => {
-              if(result.success){
-                this.notifier.success("Address updated successfully");
-              }else{
-                this.notifier.error("Failed to update address");
+            this.storeData(authResponse);
+            this.address.mb = authResponse['m'];
+            this.address.n = authResponse['n'];
+            this.address.p = authResponse.id;
+            
+            this.addressService.add(this.address).subscribe({
+              next: (result) => {
+                if (result.success) {
+                  this.notifier.success("Address updated successfully");
+                } else {
+                  this.notifier.error("Failed to update address");
+                }
               }
             });
-            let redirectUrl = this.authService.redirectUrl && this.authService.redirectUrl.indexOf("login")===-1 ? this.authService.redirectUrl : '/dashboard';
+            
+            const redirectUrl = this.authService.redirectUrl && 
+              !this.authService.redirectUrl.includes("login") ? 
+              this.authService.redirectUrl : '/dashboard';
             this.router.navigate([redirectUrl]);
+          }else{
+            this.notifier.error(authResponse["msg"] || 'Registration failed');  
           }
-        }, error => {
-          this.notifier.error(error.error.msg);
-        });
+        },
+        error: (error) => {
+          this.notifier.error(error.error?.msg || 'Registration failed');
+        }
+      });
     }
   }
 

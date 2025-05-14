@@ -1,0 +1,66 @@
+<div class="container">
+  <mat-nav-list class="sidebar">
+    <h3>Subjects</h3>
+    <mat-list-item
+      *ngFor="let subject of subjects()"
+      (click)="selectSubject(subject)"
+      [class.selected]="selectedSubject()?.id === subject.id"
+    >
+      <span>{{ subject.name }}</span>
+    </mat-list-item>
+    <button mat-stroked-button color="primary" (click)="resetForm()">+ New Subject</button>
+  </mat-nav-list>
+
+  <div class="main-content">
+    <form [formGroup]="subjectForm" (ngSubmit)="saveSubject()">
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type">
+          <mat-option value="Book">Book</mat-option>
+          <mat-option value="Course">Course</mat-option>
+          <mat-option value="Booklet">Booklet</mat-option>
+          <mat-option value="Article">Article</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <app-uploader [maxAllowedFileSize]="50" [uploadPath]="'property/'+selectedSubject()?.id" [isMultiple]="true" (imageUploaded)="assetsUploaded($event, 'imgs')" header="Subject Images" [displayUploadedFiles]="true"></app-uploader>     
+      <div fxLayout>
+        <mat-card class="uploader-card-image" *ngFor="let image of selectedSubject()?.assets?.imgs">
+          <img *ngIf="image && image['downloadUrl']" [src]="image['downloadUrl']" width="150px" height="auto" />
+        </mat-card>
+      </div>
+
+      <app-uploader [maxAllowedFileSize]="102400" [uploadPath]="'property/'+selectedSubject()?.id" [isMultiple]="true" (imageUploaded)="assetsUploaded($event, 'pdfs')" header="Subject Pdf files" [displayUploadedFiles]="true"></app-uploader>     
+      <div fxLayout>
+        <div *ngFor="let pdf of selectedSubject()?.assets?.pdfs">
+          <a *ngIf="pdf && pdf['downloadUrl']" [href]="pdf['downloadUrl']" target="_blank">{{pdf.downloadUrl}}</a>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button mat-raised-button color="primary" type="submit">
+          {{ selectedSubject() ? 'Update' : 'Create' }}
+        </button>
+        <button
+          mat-raised-button
+          color="warn"
+          type="button"
+          (click)="deleteSubject()"
+          *ngIf="selectedSubject()"
+        >
+          Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

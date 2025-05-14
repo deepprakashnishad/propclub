@@ -1,0 +1,155 @@
+// theme-variables.scss
+@use '@angular/material' as mat;
+
+// ----------
+// 🎨 Simplified Color Palettes
+// ----------
+
+// Primary palette (red/orange tones)
+$primary-palette: (
+  50: #fbe9e7,
+  100: #ffccbc,
+  200: #ffab91,
+  300: #ff8a65,
+  400: #ff7043,
+  500: #d73e22,  // main color
+  600: #bf381e,
+  700: #a7321a,
+  800: #8f2b16,
+  900: #772512,
+  contrast: (
+    50: rgba(black, 0.87),
+    100: rgba(black, 0.87),
+    200: rgba(black, 0.87),
+    300: rgba(black, 0.87),
+    400: rgba(black, 0.87),
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+// Accent palette (based on your --accent-color #ff6584)
+$accent-palette: (
+  50: #fff5f7,
+  100: #ffe5ea,
+  200: #ffccd5,
+  300: #ffb3c1,
+  400: #ff99ac,
+  500: #ff6584,  // main color
+  600: #e04d6a,  // your --accent-dark
+  700: #c13350,
+  800: #a31a36,
+  900: #85001c,
+  contrast: (
+    50: rgba(black, 0.87),
+    100: rgba(black, 0.87),
+    200: rgba(black, 0.87),
+    300: rgba(black, 0.87),
+    400: rgba(black, 0.87),
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+$warn-palette: (
+  50: #ffebee,
+  100: #ffcdd2,
+  200: #ef9a9a,
+  300: #e57373,
+  400: #ef5350,
+  500: #f44336,  // Primary red
+  600: #e53935,
+  700: #d32f2f,
+  800: #c62828,
+  900: #b71c1c,
+  contrast: (
+    50: rgba(black, 0.87),
+    100: rgba(black, 0.87),
+    200: rgba(black, 0.87),
+    300: rgba(black, 0.87),
+    400: rgba(black, 0.87),
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+
+// Warn palette (Default Material Red)
+// $warn-palette: mat.$red-palette;
+
+// ----------
+// 📌 Define Material Theme Palettes
+// ----------
+$primary: mat.m2-define-palette($primary-palette);
+$accent: mat.m2-define-palette($accent-palette);
+$warn: mat.m2-define-palette($warn-palette);
+
+// ----------
+// 🔤 Typography Configuration
+// ----------
+$fontConfig: (
+  display-4: mat.m2-define-typography-level(112px, 112px, 300, 'Playfair Display', -0.0134em),
+  display-3: mat.m2-define-typography-level(56px, 56px, 400, 'Playfair Display'),
+  display-2: mat.m2-define-typography-level(45px, 48px, 400, 'Playfair Display'),
+  display-1: mat.m2-define-typography-level(34px, 40px, 400, 'Playfair Display'),
+  headline: mat.m2-define-typography-level(24px, 32px, 500, 'Playfair Display'),
+  title: mat.m2-define-typography-level(20px, 32px, 500, 'Roboto'),
+  subheading-2: mat.m2-define-typography-level(16px, 28px, 400, 'Roboto'),
+  subheading-1: mat.m2-define-typography-level(15px, 24px, 500, 'Roboto'),
+  body-2: mat.m2-define-typography-level(14px, 24px, 500, 'Roboto'),
+  body-1: mat.m2-define-typography-level(14px, 20px, 400, 'Roboto'),
+  button: mat.m2-define-typography-level(14px, 14px, 500, 'Roboto'),
+  caption: mat.m2-define-typography-level(12px, 20px, 400, 'Roboto'),
+  input: mat.m2-define-typography-level(inherit, 1.125, 400, 'Roboto')
+);
+
+// ----------
+// 🌈 Shared Color Variables for Custom Styles
+// ----------
+
+$color-primary-main: map-get($primary-palette, 500);
+$color-primary-light: map-get($primary-palette, 300);
+$color-primary-dark: map-get($primary-palette, 700);
+
+$color-accent-main: map-get($accent-palette, 500);
+$color-accent-light: map-get($accent-palette, 300);
+$color-accent-dark: map-get($accent-palette, 700);
+
+$color-warn-main: map-get($warn-palette, 500);
+
+// Gradients
+$color-primary-gradient-start: $color-primary-main;
+$color-primary-gradient-end: $color-primary-light;
+
+$color-accent-gradient-start: $color-accent-main;
+$color-accent-gradient-end: $color-accent-light;
+
+$color-warn-gradient-start: $color-warn-main;
+$color-warn-gradient-end: map-get($warn-palette, 300);
+
+// Backgrounds
+$background-app: #fff9f5;
+$background-card: #fff5f0;
+$background-toolbar: #ffffff;
+
+// ----------
+// 📦 Export theme config
+// ----------
+$theme: mat.m2-define-light-theme((
+  color: (
+    primary: $primary,
+    accent: $accent,
+    warn: $warn
+  ),
+  typography: $fontConfig,
+  density: 0
+));

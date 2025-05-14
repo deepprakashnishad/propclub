@@ -19,6 +19,9 @@ import { FormComponent } from './pages/website-generator/website-form/form.compo
 import { HtmlEditorWrapperComponent } from './pages/website-generator/html-editor-wrapper/html-editor-wrapper.component';
 import { HtmlEditorPreviewComponent } from './components/html-editor-preview/html-editor-preview.component';
 
+//Library
+import { SubjectManagerComponent } from './pages/edtech/subject-manager/subject-manager.component';
+
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'login', component: JoinUsComponent },
@@ -101,5 +104,10 @@ export const routes: Routes = [
     path: 'website/html-editor', 
     component: HtmlEditorPreviewComponent,
     data: {title: 'Html Editor', permissions: [], isLoggedIn: true}
+  },
+  { 
+    path: 'subject', 
+    component: SubjectManagerComponent,
+    data: {title: 'Subject Manager', permissions: [], isLoggedIn: true}
   }
 ];

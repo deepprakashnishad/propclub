@@ -1,0 +1,87 @@
+// theme.scss
+
+@use '@angular/material' as mat;
+@use './theme-variables' as *;
+
+@include mat.core();
+@include mat.all-component-themes($theme);
+
+// Include all Angular Material component themes
+@include mat.all-component-themes($theme);
+
+// Global body background
+body {
+  background: linear-gradient(to bottom, $background-app 50%, #f9dfc5);
+  font-family: 'Roboto', sans-serif;
+}
+
+// Custom card style
+mat-card.mdc-card {
+  background: linear-gradient(to bottom, $background-card 60%, #ffefdf);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+}
+
+// Toolbar
+.mat-toolbar {
+  background-color: $background-toolbar;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+// Raised Buttons (primary, accent, warn)
+.mat-mdc-raised-button {
+  border-radius: 24px;
+  padding: 0 24px;
+  transition: all 0.3s ease;
+
+  &.mat-primary {
+    color: white;
+    background: linear-gradient(135deg, $color-primary-gradient-start, $color-primary-gradient-end);
+  }
+
+  &.mat-accent {
+    color: white !important;
+    background: linear-gradient(to left, $color-accent-gradient-start, $color-accent-gradient-end);
+  }
+
+  &.mat-warn {
+    color: white;
+    background: linear-gradient(to left, $color-warn-gradient-start, $color-warn-gradient-end);
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+// Form fields
+.mat-form-field-appearance-outline .mat-form-field-outline {
+  color: rgba(0, 0, 0, 0.1);
+}
+.mat-form-field-appearance-outline.mat-focused .mat-form-field-outline {
+  color: $color-primary-main;
+}
+
+// Progress spinner
+.mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: $color-primary-main;
+}
+
+// Snackbar
+.mat-snack-bar-container {
+  &.success {
+    background-color: $color-primary-main;
+    color: white;
+  }
+
+  &.error {
+    background-color: $color-warn-main;
+    color: white;
+  }
+}

@@ -1,3 +1,5 @@
+@use '/home/deep/projects/propclub/src/styles/themes/theme-variables' as *;
+
 .spacer {
   flex-grow: 1; // Pushes right elements to the end
 }
@@ -71,9 +73,9 @@
     height: 60px; // Reduced height on scroll
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
   }
-  background: #04746a;  /* fallback for old browsers */
-  background: -webkit-linear-gradient(to left, #d73e22 60%, #f7ca01);  /* Chrome 10-25, Safari 5.1-6 */
-  background: linear-gradient(to left, #d73e22 60%, #f7ca01);
+  background: $color-primary-gradient-start;  /* fallback for old browsers */
+  background: -webkit-linear-gradient(to left, $color-primary-gradient-start 60%, $color-primary-gradient-end);  /* Chrome 10-25, Safari 5.1-6 */
+  background: linear-gradient(to left, $color-primary-gradient-start 60%, $color-primary-gradient-end);
   color: var(--text-on-primary);
   button{
     color: var(--text-on-primary);
