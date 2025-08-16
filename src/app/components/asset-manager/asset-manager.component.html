@@ -45,7 +45,8 @@
             {{ pdf.filename || pdf.downloadUrl | truncate:50}}
           </a>
           <button mat-icon-button color="primary" (click)="onShare(pdf, $event)"><mat-icon>share</mat-icon></button>
-          <button mat-icon-button color="primary" (click)="copyToClipboard(pdf.downloadUrl, $event)"><mat-icon>file_copy</mat-icon></button>
+          <button mat-icon-button color="accent" (click)="copyToClipboard(pdf.downloadUrl, $event)"><mat-icon>file_copy</mat-icon></button>
+          <button mat-icon-button color="danger" (click)="removeAsset(pdf, $event)"><mat-icon>delete</mat-icon></button>
         </div>
       </div>
     </div>
@@ -59,6 +60,7 @@
         </a>
         <button mat-icon-button color="primary" (click)="onShare(img, $event)"><mat-icon>share</mat-icon></button>
         <button mat-icon-button color="primary" (click)="copyToClipboard(img.downloadUrl, $event)"><mat-icon>file_copy</mat-icon></button>
+        <button mat-icon-button color="danger" (click)="removeAsset(img, $event)"><mat-icon>delete</mat-icon></button>
       </div>
     </div>
 

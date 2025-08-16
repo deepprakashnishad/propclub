@@ -5,6 +5,7 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import {Cloudinary, CloudinaryImage} from '@cloudinary/url-gen';
 import { GeneralService } from './../../services/general.service';
 import { catchError } from 'rxjs/operators';
+import { environment } from './../../../environments/environment';
 
 import { createClient } from '@supabase/supabase-js';
 
@@ -74,10 +75,7 @@ export class FirestorageUploaderComponent implements OnInit {
     formData.append('original_filename', sanitizedFilename);
     formData.append('path', `${this.path}/${sanitizedFilename}`); // Customize as needed
 
-    this.http.post('http://localhost:1337/api/upload-pdf', formData, {
-      headers: new HttpHeaders({
-        AuthInterceptorSkipHeader: ''
-      }),
+    this.http.post(`${environment.baseurl}/api/upload-pdf`, formData, {
       reportProgress: true,
       observe: 'events'
     }).subscribe({
@@ -132,12 +130,7 @@ export class FirestorageUploaderComponent implements OnInit {
           }
 
           let resourceType = 'upload'; // default for images/videos
-          // if (this.file?.type === 'application/pdf') {
-          //   resourceType = 'raw';
-          // }
           const uploadUrl = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}`;
-
-          // const uploadUrl = `https://api.cloudinary.com/v1_1/${cloudName}/upload`;
 
           this.http.post(uploadUrl, formData, {
             reportProgress: true,

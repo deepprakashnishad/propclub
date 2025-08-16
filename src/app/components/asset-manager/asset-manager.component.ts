@@ -9,6 +9,10 @@ import { NotifierService } from '../../services/notifier.service';
 import {ShareComponent} from './../share/share.component';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { BehaviorSubject, Observable, throwError, of, tap } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+import { HttpClient, HttpHeaders, HttpEventType } from '@angular/common/http';
+import { environment } from './../../../environments/environment';
 
 
 export type FileType = 'pdfs' | 'imgs' | 'vids' | 'others';
@@ -46,6 +50,9 @@ export class AssetManagerComponent {
   private clipboard = inject(Clipboard);
   private notifier = inject(NotifierService);
 
+  constructor(
+    private http: HttpClient
+  ) { }
 
   ngOnInit() {
     console.log('FileTypes on init:', this.fileTypes); // Should show your 3 options
@@ -149,5 +156,60 @@ export class AssetManagerComponent {
     }
     this.clipboard.copy(text);
     this.notifier.success('Copied to clipboard!');
+  }
+
+  removeAsset(assetToRemove: any, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    // 1. Make a copy of current assets
+    const updatedAssets = {...this.assets};
+    
+    // 2. Find and remove the asset from its category
+    const assetType = this.getAssetType(assetToRemove);
+    
+    if (updatedAssets[assetType]) {
+      updatedAssets[assetType] = updatedAssets[assetType].filter(asset => 
+        !this.isSameAsset(asset, assetToRemove)
+      );
+    }
+    this.assetsUploaded.emit(updatedAssets);
+
+    // 3. Determine storage provider and attempt deletion
+    const storageProvider = this.determineStorageProvider(assetToRemove.downloadUrl);
+    
+    if (storageProvider) {
+      this.http.delete(`${environment.baseurl}/api/assets/delete`, {
+        params: { 
+          url: assetToRemove.downloadUrl,
+          provider: storageProvider
+        }
+      }).pipe(
+        tap(() => console.log('Server deletion successful')),
+        catchError(error => {
+          console.error('Server deletion failed (UI updated anyway)', error);
+          return of(null); // Continue even if delete fails
+        })
+      ).subscribe();
+    }
+  }
+
+  private getAssetType(asset: any): string {
+    if (asset.downloadUrl.includes('.pdf')) return 'pdfs';
+    if (asset.downloadUrl.match(/\.(jpg|jpeg|png|gif)$/i)) return 'imgs';
+    if (asset.downloadUrl.match(/\.(mp4|mov|avi)$/i)) return 'vids';
+    return 'others';
+  }
+
+  private isSameAsset(a: any, b: any): boolean {
+    return a.downloadUrl === b.downloadUrl || 
+           (a.filename && b.filename && a.filename === b.filename);
+  }
+
+  private determineStorageProvider(url: string): string | null {
+    if (url.includes('res.cloudinary.com')) return 'cloudinary';
+    if (url.includes('firebasestorage.googleapis.com')) return 'firebase';
+    return null;
   }
 }
