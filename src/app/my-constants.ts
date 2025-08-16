@@ -13,3 +13,5 @@ export const EmploymentType = [
 	{value: "p", displayName: "Pensioner"},
 	{value: "ff", displayName: "Financially Free"}
 ]
+
+export const FILE_SERVER_TYPE = "cloudinary";

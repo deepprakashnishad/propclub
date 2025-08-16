@@ -1,0 +1,86 @@
+.editor-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end; /* Changed for sidebar */
+  transition: opacity 0.3s ease;
+}
+
+.editor-sidebar {
+  width: 800px;
+  height: 100vh;
+  background: white;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(0);
+  transition: transform 0.3s ease;
+
+  .editor-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 8px;
+    }
+  }
+
+  .editor-body {
+    flex: 1;
+    padding: 24px;
+    overflow: auto;
+    position: relative;
+
+    .loading-state, .error-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 16px;
+    }
+
+    .error-state {
+      color: #d32f2f;
+      text-align: center;
+    }
+
+    .ck-editor__editable {
+      min-height: calc(100vh - 200px);
+      border: 1px solid #eee;
+      padding: 15px;
+    }
+  }
+}
+
+:host ::ng-deep {
+  /* Style for text-only buttons */
+  .ck-text-button {
+    min-width: 80px;
+    padding: 0 10px;
+    
+    .ck-button__label {
+      display: block !important;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .ck-icon {
+      display: none !important;
+    }
+  }
+}

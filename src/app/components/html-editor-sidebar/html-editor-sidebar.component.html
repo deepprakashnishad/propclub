@@ -1,0 +1,42 @@
+<div class="editor-overlay" *ngIf="isVisible" (click)="close()">
+  <div class="editor-sidebar" (click)="preventBubbling($event)">
+    <div class="editor-header">
+      <h2>HTML Editor</h2>
+      <div class="editor-actions">
+        <button mat-button (click)="importPDF()">
+          Import PDF
+        </button>
+        <button mat-button (click)="close()">
+          <!-- <mat-icon>close</mat-icon>  -->
+          Cancel
+        </button>
+        <button mat-raised-button color="primary" (click)="save()" [disabled]="isLoading">
+          <!-- <mat-icon>save</mat-icon>  -->
+          Save
+        </button>
+      </div>
+    </div>
+    <input #fileInput type="file" accept=".pdf" (change)="handlePDFUpload($event)" hidden>
+
+
+    <div class="editor-body">
+      <div *ngIf="isLoading" class="loading-state">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Loading editor...</p>
+      </div>
+
+      <div *ngIf="loadError" class="error-state">
+        <!-- <mat-icon color="warn">error_outline</mat-icon> -->
+        <p>{{ loadError }}</p>
+        <button mat-button (click)="loadEditor()">Retry</button>
+      </div>
+
+      <ckeditor
+        *ngIf="Editor && !isLoading && !loadError"
+        [editor]="Editor"
+        [config]="editorConfig"
+        (ready)="onReady($event)">
+      </ckeditor>
+    </div>
+  </div>
+</div>

@@ -6,7 +6,9 @@
       (click)="selectSubject(subject)"
       [class.selected]="selectedSubject()?.id === subject.id"
     >
-      <span>{{ subject.name }}</span>
+      <span>{{ subject.name }}<button mat-icon-button (click)="navigateTo(subject.id, $event)">
+        <span class="material-icons">open_in_new</span>
+      </button></span>
     </mat-list-item>
     <button mat-stroked-button color="primary" (click)="resetForm()">+ New Subject</button>
   </mat-nav-list>
@@ -33,19 +35,47 @@
         </mat-select>
       </mat-form-field>
 
-      <app-uploader [maxAllowedFileSize]="50" [uploadPath]="'property/'+selectedSubject()?.id" [isMultiple]="true" (imageUploaded)="assetsUploaded($event, 'imgs')" header="Subject Images" [displayUploadedFiles]="true"></app-uploader>     
+      <app-asset-manager
+        *ngIf="selectedSubject()?.id"
+        [maxAllowedFileSize]="102400"
+        [uploadPath]="'subject/'+selectedSubject()?.id"
+        [assets]="selectedSubject()?.assets"
+        (assetsUploaded)="assetsUploaded($event)"
+      ></app-asset-manager>
+
+      <!-- <app-uploader 
+        *ngIf="selectedSubject()?.id"
+        [uploadServer]="fileServerType"
+        [maxAllowedFileSize]="2048"
+        [uploadPath]="'subject/'+selectedSubject()?.id" 
+        [isMultiple]="true" 
+        (imageUploaded)="assetsUploaded($event, 'imgs')" 
+        header="Subject Images" 
+        [displayUploadedFiles]="true"></app-uploader>     
       <div fxLayout>
         <mat-card class="uploader-card-image" *ngFor="let image of selectedSubject()?.assets?.imgs">
           <img *ngIf="image && image['downloadUrl']" [src]="image['downloadUrl']" width="150px" height="auto" />
         </mat-card>
       </div>
 
-      <app-uploader [maxAllowedFileSize]="102400" [uploadPath]="'property/'+selectedSubject()?.id" [isMultiple]="true" (imageUploaded)="assetsUploaded($event, 'pdfs')" header="Subject Pdf files" [displayUploadedFiles]="true"></app-uploader>     
+      <app-uploader *ngIf="selectedSubject()?.id" [uploadServer]="fileServerType" [maxAllowedFileSize]="102400" [uploadPath]="'subject/'+selectedSubject()?.id" [isMultiple]="true" (imageUploaded)="assetsUploaded($event, 'pdfs')" header="Subject Pdf files" [displayUploadedFiles]="true" accept="pdf"></app-uploader>     
       <div fxLayout>
         <div *ngFor="let pdf of selectedSubject()?.assets?.pdfs">
-          <a *ngIf="pdf && pdf['downloadUrl']" [href]="pdf['downloadUrl']" target="_blank">{{pdf.downloadUrl}}</a>
+          <div>
+            <a *ngIf="pdf && pdf['downloadUrl']" [href]="pdf['downloadUrl']" target="_blank">
+              <span *ngIf="pdf.filename">{{pdf.filename}}</span>
+              <span *ngIf="!pdf.filename">{{pdf.downloadUrl}}</span>
+            </a>
+
+            <button mat-icon-button color="accent" (click)="onShare(pdf)">
+              <span class="material-icons">share</span>
+            </button>
+            <button mat-icon-button color="primary" (click)="copyToClipboard(pdf.downloadUrl)">
+              <span class="material-icons">content_copy</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </div> -->
 
       <div class="buttons">
         <button mat-raised-button color="primary" type="submit">

@@ -24,6 +24,10 @@ export class SubjectService {
     return this.http.get<SubjectModel[]>(this.baseUrl);
   }
 
+  get(subjectId: string): Observable<SubjectModel> {
+    return this.http.get<SubjectModel>(`${this.baseUrl}/${subjectId}`);
+  }
+
   create(subject: SubjectModel): Observable<SubjectModel> {
     return this.http.post<SubjectModel>(this.baseUrl, subject);
   }

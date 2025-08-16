@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NotifierService } from '../../services/notifier.service';
 import { MaterialModules } from './../../../material.module';
@@ -12,53 +12,96 @@ import { FirestorageUploaderComponent } from './../firestorage-uploader/firestor
   styleUrls: ['./uploader.component.scss']
 })
 export class UploaderComponent {
-
   isHovering: boolean;
-  @Input() header: string= "Drag and Drop a File";
-  @Input() displayUploadedFiles:boolean = false;
+  @Input() header: string = "Drag and Drop a File";
+  @Input() displayUploadedFiles: boolean = false;
   @Input() maxAllowedFileSize: number; // In KB
   @Input() isMultiple = true;
+  @Input() uploadServer: string = "firestorage";
+  @Input() accept = "image/*";
   @ViewChild('fileInput') fileInput;
   files: File[] = [];
+  uploadedFiles: any[] = []; // Track all uploaded files
 
   @Input() newFilename: string = undefined;
-
   @Input() uploadPath;
-  @Output() imageUploaded: EventEmitter<any>= new EventEmitter();
+  @Output() imageUploaded: EventEmitter<any[]> = new EventEmitter<any[]>();
 
-  constructor(
-    private notifier: NotifierService
-  ){
-
-  }
+  constructor(private notifier: NotifierService) {}
 
   toggleHover(event: any) {
     this.isHovering = event;
   }
 
   onDrop(files: any) {
-    if(this.isMultiple){
+    if (this.isMultiple) {
       for (let i = 0; i < files.length; i++) {
-        this.files.push(files.item(i));
+        this.addFile(files.item(i));
       }
-    }else{
-      if(this.newFilename && !this.isMultiple){
-        this.files[0] = this.renameFile(files.item(0), this.newFilename);
-      }else{
-        this.files[0] = files.item(0);
-      }
+    } else {
+      this.files = []; // Clear previous files for single upload
+      const file = files.item(0);
+      this.addFile(this.newFilename ? this.renameFile(file, this.newFilename) : file);
     }
   }
 
-  renameFile(originalFile, newName){
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['uploadServer']) {
+      console.log('uploadServer changed:', changes['uploadServer'].currentValue);
+    }
+  }
+
+  renameFile(originalFile: File, newName: string): File {
     return new File([originalFile], newName, {
-        type: originalFile.type,
-        lastModified: originalFile.lastModified,
+      type: originalFile.type,
+      lastModified: originalFile.lastModified,
     });
   }
 
-  imageUploadComplete(downloadUrl, uploadPath){
-    this.imageUploaded.emit({downloadUrl: downloadUrl, uploadPath: uploadPath});
+  imageUploadComplete(event: any | any[], uploadPath: string) {
+    // Handle both single and multiple upload completions
+    if (Array.isArray(event)) {
+      const uploadResults = event.map((e, index) => this.createUploadResult(e, this.files[index], uploadPath));
+      this.uploadedFiles = [...this.uploadedFiles, ...uploadResults];
+      this.imageUploaded.emit(uploadResults);
+    } else {
+      let lastIndex = this.files.length - 1;
+      const uploadResult = this.createUploadResult(event, this.files[lastIndex], uploadPath);
+      this.uploadedFiles.push(uploadResult);
+      this.imageUploaded.emit([uploadResult]);
+    }
+    
+    // Clear files after upload if not displaying them
+    if (!this.displayUploadedFiles) {
+      this.files = [];
+    }
+  }
+
+  private createUploadResult(event: any, file: File, uploadPath: string): any {
+    const fileType = this.getFileType(file);
+    return typeof event === "object" ? {
+      filename: event.filename,
+      downloadUrl: event.downloadUrl,
+      uploadPath: uploadPath,
+      type: fileType
+    } : {
+      downloadUrl: event,
+      uploadPath: uploadPath,
+      type: fileType
+    };
+  }
+
+  getFileType(file: File): string {
+    const type = file.type;
+
+    if (type.startsWith('image/')) return 'imgs';
+    if (type.startsWith('video/')) return 'vids';
+    if (type === 'application/pdf') return 'pdfs';
+
+    const extension = file.name.split('.').pop()?.toLowerCase();
+    if (['txt', 'md', 'doc', 'docx'].includes(extension)) return 'notes';
+
+    return 'others';
   }
 
   onClickFileInputButton(): void {
@@ -66,22 +109,37 @@ export class UploaderComponent {
   }
 
   onChangeFileInput(): void {
-    const files: File[] = this.fileInput.nativeElement.files;
-    if(this.newFilename && !this.isMultiple){
-      if(this.maxAllowedFileSize===undefined || files[0].size < this.maxAllowedFileSize*1024){
-        this.files[0] = this.renameFile(files[0], this.newFilename);
-        console.log(this.files);
-      }else{
-        this.notifier.notify("error", `Maximum allowed size is ${this.maxAllowedFileSize} KB`);
-      }
-    }else{
-      for (let i = 0; i < files.length; i++) {
-        if(this.maxAllowedFileSize===undefined || files[i].size < this.maxAllowedFileSize*1024){
-          this.files.push(files[i]);
-        }else{
-          this.notifier.notify("error", `Maximum allowed size is ${this.maxAllowedFileSize} KB`);
-        }
-      }
+    const files: FileList = this.fileInput.nativeElement.files;
+    if (!this.isMultiple) {
+      this.files = []; // Clear previous files for single upload
+    }
+
+    for (let i = 0; i < files.length; i++) {
+      this.addFile(files[i]);
+    }
+  }
+
+  private addFile(file: File): void {
+    if (this.maxAllowedFileSize && file.size > this.maxAllowedFileSize * 1024) {
+      this.notifier.notify("error", `File '${file.name}' exceeds maximum allowed size of ${this.maxAllowedFileSize} KB`);
+      return;
+    }
+
+    const processedFile = this.newFilename && !this.isMultiple 
+      ? this.renameFile(file, this.newFilename) 
+      : file;
+
+    if (this.isMultiple) {
+      this.files.push(processedFile);
+    } else {
+      this.files = [processedFile];
+    }
+  }
+
+  removeFile(index: number): void {
+    this.files.splice(index, 1);
+    if (this.uploadedFiles[index]) {
+      this.uploadedFiles.splice(index, 1);
     }
   }
 }

@@ -1,0 +1,209 @@
+import { Command } from '@ckeditor/ckeditor5-core';
+import type { Element, Writer } from '@ckeditor/ckeditor5-engine';
+
+interface HtmlAttributes {
+    class?: string;
+    [key: string]: unknown;
+}
+
+export class CustomHighlightCommand extends Command {
+    declare public value: boolean;
+
+    override execute(): void {
+        const editor = this.editor;
+        const model = editor.model;
+        const selection = model.document.selection;
+        const range = selection.getFirstRange();
+
+        model.change((writer: Writer) => {
+            const selectedElement = selection.getSelectedElement();
+            
+            if (selectedElement && model.schema.checkAttribute(selectedElement, 'htmlAttributes')) {
+                const htmlAttributes = selectedElement.getAttribute('htmlAttributes') as HtmlAttributes | undefined;
+                const currentClasses = htmlAttributes?.class || '';
+                const hasHighlight = currentClasses.includes('highlight');
+
+                if (hasHighlight) {
+                    // Remove highlight class
+                    const newClasses = currentClasses.split(' ')
+                        .filter(cls => cls !== 'highlight')
+                        .join(' ')
+                        .trim();
+                    
+                    if (newClasses) {
+                        writer.setAttribute('htmlAttributes', { ...htmlAttributes, class: newClasses }, selectedElement);
+                    } else {
+                        const newAttributes = { ...htmlAttributes };
+                        delete newAttributes.class;
+                        if (Object.keys(newAttributes).length > 0) {
+                            writer.setAttribute('htmlAttributes', newAttributes, selectedElement);
+                        } else {
+                            writer.removeAttribute('htmlAttributes', selectedElement);
+                        }
+                    }
+                } else {
+                    // Add highlight class
+                    const newClasses = currentClasses ? `${currentClasses} highlight` : 'highlight';
+                    writer.setAttribute('htmlAttributes', { ...htmlAttributes, class: newClasses }, selectedElement);
+                }
+            } else {
+                // Create new element with highlight class
+                const highlightElement = writer.createElement('div', {
+                    htmlAttributes: { class: 'highlight' }
+                });
+                writer.wrap(range, highlightElement);
+            }
+        });
+    }
+
+    override refresh(): void {
+        const model = this.editor.model;
+        const selection = model.document.selection;
+        const selectedElement = selection.getSelectedElement();
+
+        if (selectedElement && model.schema.checkAttribute(selectedElement, 'htmlAttributes')) {
+            const htmlAttributes = selectedElement.getAttribute('htmlAttributes') as HtmlAttributes | undefined;
+            const currentClasses = htmlAttributes?.class || '';
+            this.value = currentClasses.includes('highlight');
+        } else {
+            this.value = false;
+        }
+
+        this.isEnabled = model.schema.checkAttributeInSelection(selection, 'htmlAttributes');
+    }
+}
+
+// Similar implementations for NoteCommand and ImportantCommand
+export class CustomNoteCommand extends Command {
+    declare public value: boolean;
+
+    override execute(): void {
+        const editor = this.editor;
+        const model = editor.model;
+        const selection = model.document.selection;
+        const range = selection.getFirstRange();
+
+        model.change((writer: Writer) => {
+            const selectedElement = selection.getSelectedElement();
+            
+            if (selectedElement && model.schema.checkAttribute(selectedElement, 'htmlAttributes')) {
+                const htmlAttributes = selectedElement.getAttribute('htmlAttributes') as HtmlAttributes | undefined;
+                const currentClasses = htmlAttributes?.class || '';
+                const hasNote = currentClasses.includes('note');
+
+                if (hasNote) {
+                    // Remove note class
+                    const newClasses = currentClasses.split(' ')
+                        .filter(cls => cls !== 'note')
+                        .join(' ')
+                        .trim();
+                    
+                    if (newClasses) {
+                        writer.setAttribute('htmlAttributes', { ...htmlAttributes, class: newClasses }, selectedElement);
+                    } else {
+                        const newAttributes = { ...htmlAttributes };
+                        delete newAttributes.class;
+                        if (Object.keys(newAttributes).length > 0) {
+                            writer.setAttribute('htmlAttributes', newAttributes, selectedElement);
+                        } else {
+                            writer.removeAttribute('htmlAttributes', selectedElement);
+                        }
+                    }
+                } else {
+                    // Add note class
+                    const newClasses = currentClasses ? `${currentClasses} note` : 'note';
+                    writer.setAttribute('htmlAttributes', { ...htmlAttributes, class: newClasses }, selectedElement);
+                }
+            } else {
+                // Create new element with note class
+                const noteElement = writer.createElement('div', {
+                    htmlAttributes: { class: 'note' }
+                });
+                writer.wrap(range, noteElement);
+            }
+        });
+    }
+
+    override refresh(): void {
+        const model = this.editor.model;
+        const selection = model.document.selection;
+        const selectedElement = selection.getSelectedElement();
+
+        if (selectedElement && model.schema.checkAttribute(selectedElement, 'htmlAttributes')) {
+            const htmlAttributes = selectedElement.getAttribute('htmlAttributes') as HtmlAttributes | undefined;
+            const currentClasses = htmlAttributes?.class || '';
+            this.value = currentClasses.includes('note');
+        } else {
+            this.value = false;
+        }
+
+        this.isEnabled = model.schema.checkAttributeInSelection(selection, 'htmlAttributes');
+    }
+}
+
+export class CustomImportantCommand extends Command {
+    declare public value: boolean;
+
+    override execute(): void {
+        const editor = this.editor;
+        const model = editor.model;
+        const selection = model.document.selection;
+        const range = selection.getFirstRange();
+
+        model.change((writer: Writer) => {
+            const selectedElement = selection.getSelectedElement();
+            
+            if (selectedElement && model.schema.checkAttribute(selectedElement, 'htmlAttributes')) {
+                const htmlAttributes = selectedElement.getAttribute('htmlAttributes') as HtmlAttributes | undefined;
+                const currentClasses = htmlAttributes?.class || '';
+                const hasImportant = currentClasses.includes('important');
+
+                if (hasImportant) {
+                    // Remove important class
+                    const newClasses = currentClasses.split(' ')
+                        .filter(cls => cls !== 'important')
+                        .join(' ')
+                        .trim();
+                    
+                    if (newClasses) {
+                        writer.setAttribute('htmlAttributes', { ...htmlAttributes, class: newClasses }, selectedElement);
+                    } else {
+                        const newAttributes = { ...htmlAttributes };
+                        delete newAttributes.class;
+                        if (Object.keys(newAttributes).length > 0) {
+                            writer.setAttribute('htmlAttributes', newAttributes, selectedElement);
+                        } else {
+                            writer.removeAttribute('htmlAttributes', selectedElement);
+                        }
+                    }
+                } else {
+                    // Add important class
+                    const newClasses = currentClasses ? `${currentClasses} important` : 'important';
+                    writer.setAttribute('htmlAttributes', { ...htmlAttributes, class: newClasses }, selectedElement);
+                }
+            } else {
+                // Create new element with important class
+                const importantElement = writer.createElement('div', {
+                    htmlAttributes: { class: 'important' }
+                });
+                writer.wrap(range, importantElement);
+            }
+        });
+    }
+
+    override refresh(): void {
+        const model = this.editor.model;
+        const selection = model.document.selection;
+        const selectedElement = selection.getSelectedElement();
+
+        if (selectedElement && model.schema.checkAttribute(selectedElement, 'htmlAttributes')) {
+            const htmlAttributes = selectedElement.getAttribute('htmlAttributes') as HtmlAttributes | undefined;
+            const currentClasses = htmlAttributes?.class || '';
+            this.value = currentClasses.includes('important');
+        } else {
+            this.value = false;
+        }
+
+        this.isEnabled = model.schema.checkAttributeInSelection(selection, 'htmlAttributes');
+    }
+}

@@ -1,0 +1,81 @@
+<div class="container">
+  <mat-nav-list class="sidebar">
+    <h3>Topic Levels</h3>
+    <mat-list-item
+      *ngFor="let level of topicLevels"
+      (click)="selectedLevel = level"
+      [class.selected]="selectedLevel?.id === level?.id"
+    >
+      <span>
+        Level {{ level?.level }}
+        <button mat-icon-button (click)="navigateTo(level?.id, $event)">
+          <span class="material-icons">open_in_new</span>
+        </button>
+      </span>
+    </mat-list-item>
+    <button mat-stroked-button color="primary" (click)="resetForm()">+ New Level</button>
+  </mat-nav-list>
+
+  <div class="main-content">
+    <form>
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Level Label</mat-label>
+        <input
+          type="text"
+          matInput
+          [(ngModel)]="selectedLevel.label"
+          [matAutocomplete]="auto"
+          (ngModelChange)="filterLevels"
+        />
+        <mat-autocomplete #auto="matAutocomplete">
+          <mat-option *ngFor="let level of filteredLevelLabels" [value]="level">
+            {{ level }}
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Level</mat-label>
+        <input matInput type="number" [(ngModel)]="selectedLevel.level" name="level" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Learning Objectives</mat-label>
+        <textarea matInput [(ngModel)]="selectedLevel.learningObjectives" name="learningObjectives"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Expected Proficiency</mat-label>
+        <input matInput type="number" [(ngModel)]="selectedLevel.expectedProficiency" name="expectedProficiency" />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Estimated Study Time (min)</mat-label>
+        <input matInput type="number" [(ngModel)]="selectedLevel.estimatedStudyTimeMin" name="studyTime" />
+      </mat-form-field>
+
+      <mat-checkbox [(ngModel)]="selectedLevel.isOptional" name="isOptional">Optional</mat-checkbox>
+
+      <app-asset-manager
+        [maxAllowedFileSize]="102400"
+        [uploadPath]="'subject/' + subjectId + '/topics/' + topicId + '/levels/' + selectedLevel?.id"
+        [assets]="selectedLevel?.assets"
+        (assetsUploaded)="assetsUploaded($event)"
+      ></app-asset-manager>
+
+      <div class="buttons">
+        <button mat-raised-button color="primary" (click)="saveLevel()">
+          {{ selectedLevel.id ? 'Update' : 'Create' }}
+        </button>
+        <button
+          mat-raised-button
+          color="warn"
+          type="button"
+          (click)="deleteLevel(selectedLevel.id)"
+          *ngIf="selectedLevel.id"
+        >
+          Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

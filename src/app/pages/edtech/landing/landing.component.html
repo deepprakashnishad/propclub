@@ -1,0 +1,27 @@
+<mat-grid-list [cols]="gridColumns" rowHeight="350px" gutterSize="16px">
+  <mat-grid-tile *ngFor="let subject of subjects">
+    <mat-card class="subject-card">
+      <div class="image-container">
+        <img 
+          *ngIf="subject?.assets && subject?.assets.imgs" 
+          [src]="subject.assets.imgs[0].downloadUrl" 
+          [alt]="subject.name"
+          class="card-image"
+        >
+      </div>
+      <mat-card-content>
+        <h3>{{ subject.name }}</h3>
+        <div class="flex-row row-space-around">
+          <button mat-raised-button color="primary" (click)="showAssets(subject?.assets, $event)">
+            <span class="fxHide-lt-xs">View Resources</span>
+            <span class="fxHide-gt-xs"><mat-icon>description</mat-icon></span>
+          </button>
+          <button *ngIf="subject.topics && subject.topics.length > 0" mat-raised-button color="accent" (click)="navigateTo(subject.id, $event)">
+            <span class="">Topics</span>
+            <!-- <span class="fxHide-gt-xs"><mat-icon>list</mat-icon></span> -->
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </mat-grid-tile>
+</mat-grid-list>

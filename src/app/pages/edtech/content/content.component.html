@@ -1,0 +1,158 @@
+<div class="container">
+  <mat-nav-list class="sidebar">
+    <h3>Content Structure</h3>
+    <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
+      <!-- Leaf node -->
+      <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
+        <button mat-icon-button disabled></button>
+        <span (click)="onSelectNode(node)" [class.selected]="selectedContent?.id === node?.id">
+          {{ node.subtopic || 'Untitled' }}
+        </span>
+        <button mat-icon-button [matMenuTriggerFor]="nodeMenu" (click)="selectNode(node); $event.stopPropagation()">
+          <mat-icon>add</mat-icon>
+        </button>
+      </mat-tree-node>
+
+      <!-- Nested node -->
+      <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">
+        <div class="mat-tree-node">
+          <button mat-icon-button matTreeNodeToggle
+                  [attr.aria-label]="'Toggle ' + node.subtopic"
+                  (click)="toggleNode(node); $event.stopPropagation()">
+            <mat-icon>
+              {{ expansionState.get(node.id) ? 'expand_more' : 'chevron_right' }}
+            </mat-icon>
+          </button>
+          <span (click)="onSelectNode(node)" [class.selected]="selectedContent?.id === node?.id">
+            {{ node.subtopic || 'Untitled' }}
+          </span>
+          <button mat-icon-button [matMenuTriggerFor]="nodeMenu" (click)="selectNode(node); $event.stopPropagation()">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+
+        <div [class.tree-node-hidden]="!treeControl.isExpanded(node)" role="group">
+          <ng-container matTreeNodeOutlet></ng-container>
+        </div>
+      </mat-nested-tree-node>
+    </mat-tree>
+    <mat-menu #nodeMenu="matMenu">
+      <button mat-menu-item (click)="addSibling(selectedNode)">
+        <mat-icon>call_split</mat-icon>
+        Add Sibling
+      </button>
+      <button mat-menu-item (click)="addChild(selectedNode)">
+        <mat-icon>subdirectory_arrow_right</mat-icon>
+        Add Child
+      </button>
+    </mat-menu>
+
+    <button mat-stroked-button color="primary" (click)="addRootContent()">+ New Root Content</button>
+  </mat-nav-list>
+
+  <!-- Main content pane -->
+  <div class="main-content">
+    <form [formGroup]="contentForm">
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Subtopic</mat-label>
+        <input matInput formControlName="subtopic" />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Source</mat-label>
+        <mat-select formControlName="source">
+          <mat-option value="AI">AI</mat-option>
+          <mat-option value="YouTube">YouTube</mat-option>
+          <mat-option value="Manual">Manual</mat-option>
+          <mat-option value="Imported">Imported</mat-option>
+          <mat-option value="PDF Upload">PDF Upload</mat-option>
+          <mat-option value="Mixed">Mixed</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Language</mat-label>
+        <input matInput formControlName="language" />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Estimated Time (Min)</mat-label>
+        <input type="number" matInput formControlName="estimatedTimeMin"/>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" (click)="showEditor=true">Show HTML Editor</button>
+      <!-- <app-html-editor-sidebar
+        [(isVisible)]="showEditor"
+        [content]="htmlContent"
+        (saved)="onContentSaved($event)">
+      </app-html-editor-sidebar> -->
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Text</mat-label>
+        <textarea matInput formControlName="text"></textarea>
+      </mat-form-field>
+
+      <h4>URLs</h4>
+      <div formArrayName="urls">
+        <div *ngFor="let url of urls.controls; let i = index" [formGroupName]="i" class="url-row">
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>Title</mat-label>
+            <input matInput formControlName="title" />
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="half-width">
+            <mat-label>Description</mat-label>
+            <input matInput formControlName="description" />
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>URL</mat-label>
+            <input matInput formControlName="url" />
+          </mat-form-field>
+
+          <button mat-icon-button color="warn" (click)="removeUrl(i)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+      <button mat-stroked-button color="accent" (click)="addUrl()" type="button">+ Add URL</button>
+
+      <!-- Add uploaders later for imgs/vids/pdfs if needed -->
+      <app-uploader
+        *ngIf="selectedContent?.id"
+        [maxAllowedFileSize]="102400"
+        [uploadPath]="'/topicLevel/' + topicLevelId + '/content/' + selectedContent?.id"
+        [isMultiple]="true"
+        uploadServer="cloudinary"
+        (imageUploaded)="assetsUploaded($event)"
+        header="Upload PDFs, Images, and Videos"
+        [displayUploadedFiles]="true"
+      ></app-uploader>
+      <div *ngIf="selectedContent?.assets">
+        <div *ngIf="selectedContent.assets.pdfs?.length">PDFs:</div>
+        <a *ngFor="let pdf of selectedContent.assets.pdfs" [href]="pdf.downloadUrl" target="_blank">{{ pdf.downloadUrl }}</a>
+
+        <div *ngIf="selectedContent.assets.images?.length">Images:</div>
+        <img *ngFor="let img of selectedContent.assets.images" [src]="img.downloadUrl" height="50" />
+
+        <div *ngIf="selectedContent.assets.vids?.length">Videos:</div>
+        <video *ngFor="let vid of selectedContent.assets.vids" [src]="vid.downloadUrl" controls width="200"></video>
+      </div>
+
+      <div class="buttons">
+        <button mat-raised-button color="primary" (click)="onSave()">
+          {{ selectedContent?.id ? 'Update' : 'Create' }}
+        </button>
+        <button
+          mat-raised-button
+          color="warn"
+          type="button"
+          *ngIf="selectedContent?.id"
+          (click)="deleteContent(selectedContent.id)"
+        >
+          Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

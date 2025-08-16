@@ -21,9 +21,20 @@ import { HtmlEditorPreviewComponent } from './components/html-editor-preview/htm
 
 //Library
 import { SubjectManagerComponent } from './pages/edtech/subject-manager/subject-manager.component';
+import { TopicManagementComponent } from './pages/edtech/topic-management/topic-management.component';
+import { TopicLevelManagementComponent } from './pages/edtech/topic-level-management/topic-level-management.component';
+import { ContentComponent } from './pages/edtech/content/content.component';
+import { LandingComponent } from './pages/edtech/landing/landing.component';
+import { TopicListComponent } from './pages/edtech/topic-list/topic-list.component';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
+  { path: '', component: LandingComponent },
+  { 
+    path: 'edtech/subjects/:subjectId/topic-list-viewer', 
+    component: TopicListComponent,
+    canActivate: [],
+    data: {title: 'Topics', permissions: []}
+  },
   { path: 'login', component: JoinUsComponent },
   { 
     path: 'dashboard', 
@@ -107,7 +118,26 @@ export const routes: Routes = [
   },
   { 
     path: 'subject', 
+    canActivate: [AuthGuardService],
     component: SubjectManagerComponent,
-    data: {title: 'Subject Manager', permissions: [], isLoggedIn: true}
-  }
+    data: {title: 'Subject Manager', permissions: ["UPDATE_CONTENT"], isLoggedIn: true}
+  },
+  { 
+    path: 'subjects/:subjectId/topics', 
+    canActivate: [AuthGuardService],
+    component: TopicManagementComponent,
+    data: {title: 'Topic Manager', permissions: ["UPDATE_CONTENT"], isLoggedIn: true}
+  },
+  { 
+    path: 'subjects/:subjectId/topics/:topicId/topicLevels', 
+    canActivate: [AuthGuardService],
+    component: TopicLevelManagementComponent,
+    data: {title: 'Topic Manager', permissions: ["UPDATE_CONTENT"], isLoggedIn: true}
+  },
+  { 
+    path: 'edtech/content-tree/:topicLevelId', 
+    component: ContentComponent,
+    canActivate: [AuthGuardService],
+    data: {title: 'Content Manager', permissions: ["UPDATE_CONTENT"], isLoggedIn: true}
+  },
 ];

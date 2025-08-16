@@ -22,9 +22,6 @@ export class HtmlEditorPreviewComponent {
 
   ngOnInit() {
     this.editableHtml = this.html;
-    if(this.html){
-
-    }
   }
 
   ngAfterViewInit(){

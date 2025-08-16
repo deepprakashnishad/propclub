@@ -1,0 +1,11 @@
+<div class="text-page">
+    <h2>Bhagavad Gītā Chapter 1</h2>
+  
+    <div *ngFor="let verse of verses" class="verse-block">
+      <p><strong>TEXT {{verse.number}}</strong></p>
+      <p><strong>Sanskrit:</strong> {{verse.sanskrit}}</p>
+      <p><strong>Translation:</strong> {{verse.translation}}</p>
+      <p><strong>Explanation:</strong> {{verse.explanation}}</p>
+    </div>
+  </div>
+  

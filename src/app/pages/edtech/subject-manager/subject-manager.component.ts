@@ -2,12 +2,16 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { SharedModule } from '../../../shared.module';
 import { MaterialModules } from './../../../../material.module';
+import {Router} from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { Validators } from '@angular/forms';
+import { Clipboard } from '@angular/cdk/clipboard';
 import { SubjectService, SubjectModel } from './subject.service';
 import { NotifierService } from '../../../services/notifier.service';
+import {ShareComponent} from './../../../components/share/share.component';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { AuthenticationService } from './../../../services/auth-services/authentication.service';
-
+import { FILE_SERVER_TYPE } from './../../../my-constants';
 @Component({
   selector: 'app-subject-manager',
   standalone: true,
@@ -23,6 +27,11 @@ export class SubjectManagerComponent {
   private subjectService = inject(SubjectService);
   private notifier = inject(NotifierService);
   private authService = inject(AuthenticationService);
+  private router = inject(Router);
+  private _bottomSheet = inject(MatBottomSheet);
+  private clipboard = inject(Clipboard);
+
+  fileServerType: string = FILE_SERVER_TYPE;
 
   subjects = signal<SubjectModel[]>([]);
   selectedSubject = signal<SubjectModel | null>(null);
@@ -64,13 +73,11 @@ export class SubjectManagerComponent {
         .update(this.selectedSubject()!.id!, formValue as SubjectModel)
         .subscribe(() => {
           this.loadSubjects();
-          this.resetForm();
           this.notifier.success(`Subject ${formValue['name']} has been updated successfully`);
         });
     } else {
       this.subjectService.create(formValue as SubjectModel).subscribe(() => {
         this.loadSubjects();
-        this.resetForm();
         this.notifier.success(`Subject ${formValue['name']} has been created successfully`);
       });
     }
@@ -84,19 +91,13 @@ export class SubjectManagerComponent {
     });
   }
 
-  assetsUploaded(event: any, type: 'imgs' | 'vids' | 'pdfs') {
+  assetsUploaded(event: any) {
     const current = this.selectedSubject(); // Get current value of the signal
     if (!current) return;
 
-    // Ensure the assets object and target array exist
-    const updatedAssets = {
-      ...current.assets,
-      [type]: [...(current.assets?.[type] ?? []), event]
-    };
-
     const updatedSubject: SubjectModel = {
       ...current,
-      assets: updatedAssets
+      assets: event
     };
 
     // Update the signal
@@ -104,14 +105,12 @@ export class SubjectManagerComponent {
 
     // Persist changes
     this.subjectService.update(updatedSubject.id!, updatedSubject).subscribe(response => {
-      console.log(response);
-      if (response.success) {
-        this.notifier.success("Subject updated successfully");
-      } else {
-        this.notifier.error("Subject could not be updated");
-      }
+      this.notifier.success("Subject updated successfully");
     });
   }
 
-
+  navigateTo(subjectId: string, event: Event) {
+    event.preventDefault();
+    this.router.navigate([`/subjects/${subjectId}/topics`]);
+  }
 }

@@ -1,0 +1,35 @@
+<!-- asset-modal.component.html -->
+<h2 mat-dialog-title>Available Resources</h2>
+
+<mat-dialog-content>
+  <table class="asset-table">
+    <thead>
+      <tr>
+        <th class="name-col">Name/URL</th>
+        <th class="type-col">Type</th>
+        <th class="action-col">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let asset of data.assets">
+        <td class="name-col" matTooltip="{{ getDisplayName(asset) }}" matTooltipShowDelay="500">
+          <a [href]="asset.downloadUrl" target="_blank" class="asset-link">
+            {{ getDisplayName(asset) | truncate:50 }}
+          </a>
+        </td>
+        <td class="type-col">
+          <span class="type-badge">{{ asset.type }}</span>
+        </td>
+        <td class="action-col">
+          <button mat-icon-button color="primary" (click)="shareAsset(asset, $event)" aria-label="Share this file">
+            <mat-icon>share</mat-icon>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

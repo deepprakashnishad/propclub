@@ -1,4 +1,4 @@
-<div *ngIf="!(downloadURL) && type==='firestorage'">
+<div *ngIf="!(downloadURL) && uploadServer==='firestorage'">
   <div *ngIf="percentage | async as pct">
     <progress [value]="pct" max="100"></progress> {{ pct | number:'1.0-2' }}%
   </div>
@@ -6,6 +6,22 @@
   <div *ngIf="displayUploadedFiles && downloadURL as url">
     <h3>Upload Complete!</h3>
     <img [src]="url" alt="Uploaded Image"><br>
+    <a [href]="url" target="_blank" rel="noopener">Download</a>
+  </div>
+</div>
+
+<!-- CLOUDINARY UPLOAD PROGRESS AND RESULT UI -->
+<div *ngIf="!cloudinaryUrl && uploadServer === 'cloudinary'">
+  <!-- Upload Progress -->
+  <div *ngIf="cloudinaryUploadProgress !== null">
+    <progress [value]="cloudinaryUploadProgress" max="100"></progress>
+    {{ cloudinaryUploadProgress | number:'1.0-2' }}%
+  </div>
+
+  <!-- Upload Complete -->
+  <div *ngIf="displayUploadedFiles && cloudinaryUrl as url">
+    <h3>Upload Complete!</h3>
+    <img [src]="url" alt="Uploaded Image" style="max-width: 300px;"><br>
     <a [href]="url" target="_blank" rel="noopener">Download</a>
   </div>
 </div>

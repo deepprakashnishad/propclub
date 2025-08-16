@@ -15,6 +15,7 @@ export class GeneralService {
   private genericUrl:string;
   private tagUrl: string;
   private storeUrl: string;
+  private cloudinaryUrl: string;
 
   // private notifier = inject(NotifierService);
 
@@ -25,7 +26,8 @@ export class GeneralService {
   ){
     this.genericUrl = environment.baseurl+'/generic';  
     this.tagUrl = environment.baseurl+'/tag';  
-    this.storeUrl = environment.baseurl+'/store';  
+    this.storeUrl = environment.baseurl+'/store';
+    this.cloudinaryUrl = environment.baseurl+'/cloudinary';  
   }
 
   updateLanguage(selectedLang){
@@ -132,7 +134,11 @@ export class GeneralService {
     catchError(this.handleError('Add Lead', null))); 
   }
 
-  
+  getCloudinarySignature(folderPath){
+    return this.http.post<any>(`${this.cloudinaryUrl}/getSignature`, {"folder": folderPath})
+    .pipe(
+    catchError(this.handleError('Add Lead', null))); 
+  }
 
   private handleError<T> (operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {

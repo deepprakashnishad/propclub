@@ -7,14 +7,14 @@ import {
   MAT_BOTTOM_SHEET_DATA
 } from '@angular/material/bottom-sheet';
 import { MaterialModules } from './../../../material.module';
-import { SharedModule } from './../../shared.module';
+import { SafeUrlPipe} from './../../pipes/safe-url.pipe';
 import {MatListModule} from '@angular/material/list';
 import {MatButtonModule} from '@angular/material/button';
 
 @Component({
   selector: 'share',
   standalone: true,
-  imports: [MaterialModules, SharedModule, CommonModule],
+  imports: [MaterialModules, SafeUrlPipe, CommonModule],
   templateUrl: 'share.component.html'
 })
 export class ShareComponent {

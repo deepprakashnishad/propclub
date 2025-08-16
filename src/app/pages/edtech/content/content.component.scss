@@ -1,0 +1,89 @@
+.container {
+  display: flex;
+  height: 100%;
+}
+
+.sidebar {
+  width: 300px;
+  border-right: 1px solid #ddd;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.sidebar .mat-tree-node.selected {
+  background-color: #e0f7fa;
+  font-weight: 500;
+  border-radius: 4px;
+}
+
+.main-content {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Add this to your component's SCSS file */
+.nested-node {
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.mat-tree-node {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.mat-icon-button {
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+}
+.tree-node-hidden {
+  display: none;
+}
+
+.mat-tree-node {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.mat-icon-rtl-mirror {
+  transform: rotate(0deg);
+  transition: transform 0.2s ease;
+}
+
+.mat-icon-rtl-mirror.tree-expanded {
+  transform: rotate(90deg);
+}
+
+.mat-nested-tree-node {
+  position: relative;
+}
+
+.nested-node {
+  padding-left: 24px;
+  overflow: hidden;
+}
+
+/* Ensure smooth transitions */
+.mat-tree-node {
+  transition: all 0.8s ease;
+  cursor: pointer;
+}
+
+.mat-tree-node > span{
+  cursor: pointer;
+}

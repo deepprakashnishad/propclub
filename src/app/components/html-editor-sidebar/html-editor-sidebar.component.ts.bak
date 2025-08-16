@@ -1,0 +1,442 @@
+import { 
+  Component, 
+  EventEmitter, 
+  Input, 
+  Output, 
+  OnDestroy,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  ViewEncapsulation,
+  afterNextRender,
+  ChangeDetectorRef
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Subject } from 'rxjs';
+import * as pdfjsLib from 'pdfjs-dist';
+import { CKEditorComponent } from '@ckeditor/ckeditor5-angular';
+
+const PDFJS_VERSION = '5.2.133';
+pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.mjs`;
+
+@Component({
+  standalone: true,
+  selector: 'app-html-editor-sidebar',
+  templateUrl: './html-editor-sidebar.component.html',
+  styleUrls: ['./html-editor-sidebar.component.scss'],
+  encapsulation: ViewEncapsulation.None,
+  imports: [
+    CommonModule,
+    CKEditorModule,
+    MatButtonModule,
+    MatProgressSpinnerModule
+  ]
+})
+export class HtmlEditorSidebarComponent implements OnDestroy, AfterViewInit {
+  private _content:string = "";
+  private contentUpdateLock: boolean = false;
+  @Input() get content(): string {
+    return this._content;
+  }
+  set content(value: string) {
+    this._content = value;
+    this.setEditorContent();
+  }
+  @Input() isVisible = false;
+  @Output() isVisibleChange = new EventEmitter<boolean>();
+  @Output() saved = new EventEmitter<string>();
+  @Output() closed = new EventEmitter<void>();
+
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  @ViewChild(CKEditorComponent) editorComponent!: CKEditorComponent;
+
+  public Editor: any = null;
+  public editorInstance: any;
+  public editorConfig = {
+    toolbar: {
+      items: [
+        'heading', '|',
+        'bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', '|',
+        'link', 'blockQuote', 'codeBlock', '|',
+        'bulletedList', 'numberedList', 'todoList', '|',
+        'insertTable', '|',
+        'imageUpload', 'mediaEmbed', '|',
+        'alignment', 'fontBackgroundColor', 'fontColor', 'fontFamily', 'fontSize', 'highlight', '|',
+        'horizontalLine', 'pageBreak', '|',
+        'indent', 'outdent', '|',
+        'specialCharacters', 'removeFormat', '|',
+        'undo', 'redo', '|',
+        'findAndReplace', 'sourceEditing'
+      ]
+    },
+    image: {
+      toolbar: [
+        'imageTextAlternative',
+        'toggleImageCaption',
+        'imageStyle:inline',
+        'imageStyle:block',
+        'imageStyle:side',
+        'imageStyle:alignLeft',
+        'imageStyle:alignRight',
+        'imageStyle:alignCenter',
+        'imageStyle:alignBlockLeft',
+        'imageStyle:alignBlockRight',
+        'linkImage'
+      ]
+    },
+    table: {
+      contentToolbar: [
+        'tableColumn',
+        'tableRow',
+        'mergeTableCells',
+        'tableCellProperties',
+        'tableProperties'
+      ]
+    },
+    fontSize: {
+      options: [10, 12, 14, 'default', 18, 20, 24, 28, 32, 36, 48],
+      supportAllValues: true
+    },
+    fontFamily: {
+      options: [
+        'default',
+        'Arial, Helvetica, sans-serif',
+        'Courier New, Courier, monospace',
+        'Georgia, serif',
+        'Lucida Sans Unicode, Lucida Grande, sans-serif',
+        'Tahoma, Geneva, sans-serif',
+        'Times New Roman, Times, serif',
+        'Trebuchet MS, Helvetica, sans-serif',
+        'Verdana, Geneva, sans-serif'
+      ],
+      supportAllValues: true
+    },
+    simpleUpload: {
+      uploadUrl: 'https://your-upload-endpoint.com',
+      headers: {
+        'Authorization': 'Bearer your-token-here'
+      }
+    },
+    shouldNotGroupWhenFull: true,
+    placeholder: 'Type or paste your content here...',
+    extraPlugins: [this.uploadAdapterPlugin]
+  };
+  public isLoading = true;
+  public loadError: string | null = null;
+
+  private destroy$ = new Subject<void>();
+  private editorReady = false;
+
+  private isEditorInitialized = false;
+  private pendingContent: string | null = null;
+
+  constructor(private cdr: ChangeDetectorRef) {
+    afterNextRender(() => {
+      this.loadEditor();
+    });
+  }
+
+  // Custom upload adapter plugin
+  uploadAdapterPlugin(editor: any) {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
+      return new MyUploadAdapter(loader);
+    };
+  }
+
+  async loadEditor() {
+    try {
+      // Use the enhanced ClassicEditor build with more features
+      const { default: ClassicEditor } = await import('@ckeditor/ckeditor5-build-classic');
+      
+      // Add extra plugins that aren't included by default
+      await this.addExtraPlugins(ClassicEditor);
+      
+      this.Editor = ClassicEditor;
+      this.loadError = null;
+    } catch (error) {
+      console.error('CKEditor loading error:', error);
+      this.loadError = 'Failed to load editor. Please refresh the page.';
+    } finally {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  private async addExtraPlugins(editor: any) {
+    // Dynamically import additional plugins
+    const [
+      { default: Font },
+      { default: FontFamily },
+      { default: FontSize },
+      { default: FontColor },
+      { default: FontBackgroundColor },
+      { default: Highlight },
+      { default: Table },
+      { default: TableToolbar },
+      { default: TableProperties },
+      { default: TableCellProperties },
+      { default: Alignment },
+      { default: Underline },
+      { default: Strikethrough },
+      { default: Subscript },
+      { default: Superscript },
+      { default: CodeBlock },
+      { default: TodoList },
+      { default: PageBreak },
+      { default: HorizontalLine },
+      { default: SpecialCharacters },
+      { default: RemoveFormat },
+      { default: SourceEditing },
+      { default: FindAndReplace }
+    ] = await Promise.all([
+      import('@ckeditor/ckeditor5-font/src/font'),
+      import('@ckeditor/ckeditor5-font/src/fontfamily'),
+      import('@ckeditor/ckeditor5-font/src/fontsize'),
+      import('@ckeditor/ckeditor5-font/src/fontcolor'),
+      import('@ckeditor/ckeditor5-font/src/fontbackgroundcolor'),
+      import('@ckeditor/ckeditor5-highlight/src/highlight'),
+      import('@ckeditor/ckeditor5-table/src/table'),
+      import('@ckeditor/ckeditor5-table/src/tabletoolbar'),
+      import('@ckeditor/ckeditor5-table/src/tableproperties'),
+      import('@ckeditor/ckeditor5-table/src/tablecellproperties'),
+      import('@ckeditor/ckeditor5-alignment/src/alignment'),
+      import('@ckeditor/ckeditor5-basic-styles/src/underline'),
+      import('@ckeditor/ckeditor5-basic-styles/src/strikethrough'),
+      import('@ckeditor/ckeditor5-basic-styles/src/subscript'),
+      import('@ckeditor/ckeditor5-basic-styles/src/superscript'),
+      import('@ckeditor/ckeditor5-code-block/src/codeblock'),
+      import('@ckeditor/ckeditor5-list/src/todolist'),
+      import('@ckeditor/ckeditor5-page-break/src/pagebreak'),
+      import('@ckeditor/ckeditor5-horizontal-line/src/horizontalline'),
+      import('@ckeditor/ckeditor5-special-characters/src/specialcharacters'),
+      import('@ckeditor/ckeditor5-remove-format/src/removeformat'),
+      import('@ckeditor/ckeditor5-source-editing/src/sourceediting'),
+      import('@ckeditor/ckeditor5-find-and-replace/src/findandreplace')
+    ]);
+
+    // Add plugins to the editor build
+    editor.builtinPlugins.push(
+      Font,
+      FontFamily,
+      FontSize,
+      FontColor,
+      FontBackgroundColor,
+      Highlight,
+      Table,
+      TableToolbar,
+      TableProperties,
+      TableCellProperties,
+      Alignment,
+      Underline,
+      Strikethrough,
+      Subscript,
+      Superscript,
+      CodeBlock,
+      TodoList,
+      PageBreak,
+      HorizontalLine,
+      SpecialCharacters,
+      RemoveFormat,
+      SourceEditing,
+      FindAndReplace
+    );
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.destroyEditor();
+  }
+
+  ngAfterViewInit() {
+    this.initializeEditor();
+  }
+
+  private initializeEditor() {
+    import('@ckeditor/ckeditor5-build-classic').then(({ default: ClassicEditor }) => {
+      this.Editor = ClassicEditor;
+      this.isEditorInitialized = true;
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }).catch(error => {
+      console.error('Editor load error:', error);
+      this.loadError = 'Failed to load editor';
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    });
+  }
+
+  public onReady(editor: any) {
+    this.editorInstance = editor;
+    this.setEditorContent();
+  }
+
+  private setEditorContent() {
+    if (!this.editorInstance || this.contentUpdateLock) return;
+    
+    try {
+      this.contentUpdateLock = true;
+      setTimeout(() => {
+        if (this._content !== this.editorInstance.getData()) {
+          this.editorInstance.setData(this._content);
+          console.log('Content updated in editor');
+        }
+        this.contentUpdateLock = false;
+      }, 0);
+    } catch (error) {
+      console.error('Error updating editor content:', error);
+      this.contentUpdateLock = false;
+    }
+  }
+
+  public save() {
+    if (this.editorInstance) {
+      const content = this.editorInstance.getData();
+      this.saved.emit(content);
+      this.close();
+    }
+  }
+
+  public close() {
+    this.destroyEditor();
+    this.closed.emit();
+    this.isVisibleChange.emit(false);
+  }
+
+  private destroyEditor() {
+    if (this.editorInstance) {
+      this.editorInstance.destroy().then(() => {
+        this.editorInstance = null;
+      });
+    }
+  }
+
+  public preventBubbling(event: Event) {
+    event.stopPropagation();
+  }
+
+  public importPDF(): void {
+    this.fileInput.nativeElement.click();
+  }
+
+  async handlePDFUpload(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    
+    if (!file) return;
+
+    try {
+      this.isLoading = true;
+      this.loadError = null;
+      
+      const pdfText = await this.extractTextFromPDF(file);
+      console.log('Extracted PDF text:', pdfText);
+
+      this._content = pdfText;
+      this.setEditorContent();
+      
+    } catch (error) {
+      console.error('PDF processing error:', error);
+      this.loadError = 'Failed to process PDF file';
+    } finally {
+      this.isLoading = false;
+      input.value = '';
+      this.cdr.detectChanges();
+    }
+  }
+
+  private async extractTextFromPDF(file: File): Promise<string> {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+    let htmlContent = '<div class="pdf-content">';
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      
+      htmlContent += textContent.items
+        .map(item => (item as any).str)
+        .filter(text => text.trim())
+        .map(text => {
+          // Preserve paragraphs and handle special characters
+          const escapedText = text
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+          return `<p>${escapedText}</p>`;
+        })
+        .join('');
+    }
+
+    return htmlContent + '</div>';
+  }
+}
+
+// Custom upload adapter class
+class MyUploadAdapter {
+  private loader: any;
+
+  constructor(loader: any) {
+    this.loader = loader;
+  }
+
+  upload() {
+    return this.loader.file
+      .then((file: File) => new Promise((resolve, reject) => {
+        this._initRequest();
+        this._initListeners(resolve, reject, file);
+        this._sendRequest(file);
+      }));
+  }
+
+  abort() {
+    if (this.xhr) {
+      this.xhr.abort();
+    }
+  }
+
+  private _initRequest() {
+    const xhr = this.xhr = new XMLHttpRequest();
+    xhr.open('POST', 'https://your-upload-endpoint.com', true);
+    xhr.setRequestHeader('Authorization', 'Bearer your-token-here');
+    xhr.responseType = 'json';
+  }
+
+  private _initListeners(resolve: any, reject: any, file: File) {
+    const xhr = this.xhr;
+    const loader = this.loader;
+    const genericErrorText = `Couldn't upload file: ${file.name}.`;
+
+    xhr.addEventListener('error', () => reject(genericErrorText));
+    xhr.addEventListener('abort', () => reject());
+    xhr.addEventListener('load', () => {
+      const response = xhr.response;
+
+      if (!response || response.error) {
+        return reject(response && response.error ? response.error.message : genericErrorText);
+      }
+
+      resolve({
+        default: response.url
+      });
+    });
+
+    if (xhr.upload) {
+      xhr.upload.addEventListener('progress', (evt) => {
+        if (evt.lengthComputable) {
+          loader.uploadTotal = evt.total;
+          loader.uploaded = evt.loaded;
+        }
+      });
+    }
+  }
+
+  private _sendRequest(file: File) {
+    const data = new FormData();
+    data.append('upload', file);
+    this.xhr.send(data);
+  }
+}

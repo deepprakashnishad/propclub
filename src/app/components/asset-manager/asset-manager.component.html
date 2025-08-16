@@ -1,0 +1,84 @@
+<div>
+  <app-uploader
+    [maxAllowedFileSize]="maxAllowedFileSize"
+    [uploadPath]="uploadPath"
+    [uploadServer]="uploadServer"
+    [isMultiple]="isMultiple"
+    (imageUploaded)="filesUploaded($event)"
+    [header]="header"
+    [displayUploadedFiles]="displayUploadedFiles"
+  ></app-uploader>
+
+  <div class="flex-row cm-8">
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Url</mat-label>
+      <input matInput type="text" 
+             [(ngModel)]="downloadUrl" />
+    </mat-form-field>
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Filename</mat-label>
+      <input matInput type="text" 
+             [(ngModel)]="filename" 
+             (change)="filenameUpdated.emit(filename)" />
+    </mat-form-field>
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>File Type</mat-label>
+      <mat-select [(ngModel)]="fileType" name="fileType">
+        <mat-option *ngFor="let type of fileTypes" [value]="type.value">
+          {{type.viewValue}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-icon-button color="primary" (click)="saveUrl()">
+      <mat-icon>save</mat-icon>
+    </button>
+  </div>
+
+  <div *ngIf="assets" class="assets-container">
+    <!-- PDFs Section -->
+    <div *ngIf="assets.pdfs?.length" class="asset-section">
+      <h3>PDFs:</h3>
+      <div *ngFor="let pdf of assets.pdfs" class="asset-item">
+        <div class="url-container flex-row">
+          <a [href]="pdf.downloadUrl" target="_blank" class="asset-link">
+            {{ pdf.filename || pdf.downloadUrl | truncate:50}}
+          </a>
+          <button mat-icon-button color="primary" (click)="onShare(pdf, $event)"><mat-icon>share</mat-icon></button>
+          <button mat-icon-button color="primary" (click)="copyToClipboard(pdf.downloadUrl, $event)"><mat-icon>file_copy</mat-icon></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Images Section -->
+    <div *ngIf="assets.imgs?.length" class="asset-section">
+      <h3>Images:</h3>
+      <div *ngFor="let img of assets.imgs" class="asset-item">
+        <a [href]="img.downloadUrl" target="_blank">
+          <img [src]="img.downloadUrl" height="50" [alt]="img.name" />  
+        </a>
+        <button mat-icon-button color="primary" (click)="onShare(img, $event)"><mat-icon>share</mat-icon></button>
+        <button mat-icon-button color="primary" (click)="copyToClipboard(img.downloadUrl, $event)"><mat-icon>file_copy</mat-icon></button>
+      </div>
+    </div>
+
+    <!-- Videos Section -->
+    <div *ngIf="assets.vids?.length" class="asset-section">
+      <h3>Videos:</h3>
+      <div *ngFor="let vid of assets.vids" class="asset-item">
+        <video [src]="vid.downloadUrl" controls width="200"></video>
+        <button mat-icon-button color="primary" (click)="onShare(vid, $event)"><mat-icon>share</mat-icon></button>
+        <button mat-icon-button color="primary" (click)="copyToClipboard(vid.downloadUrl, $event)"><mat-icon>file_copy</mat-icon></button>
+      </div>
+    </div>
+    <div *ngIf="assets.others?.length" class="asset-section">
+      <h3>Others:</h3>
+      <div *ngFor="let item of assets.others" class="asset-item flex-row">
+        <a [href]="item.downloadUrl" target="_blank" class="asset-link">
+          {{ item.filename || item.downloadUrl | truncate:100}}
+        </a>
+        <button mat-icon-button color="primary" (click)="onShare(item, $event)"><mat-icon>share</mat-icon></button>
+        <button mat-icon-button color="primary" (click)="copyToClipboard(item.downloadUrl, $event)"><mat-icon>file_copy</mat-icon></button>
+      </div>
+    </div>
+  </div>

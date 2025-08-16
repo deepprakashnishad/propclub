@@ -5,6 +5,7 @@ import { MaterialModules } from './../material.module';
 import { RouterModule } from '@angular/router';
 import {TranslateModule} from "@ngx-translate/core";
 import { UploaderComponent } from './components/uploader/uploader.component';
+import { AssetManagerComponent } from './components/asset-manager/asset-manager.component';
 import { LoadingButtonComponent } from './components/loading-button/loading-button.component';
 import { SafeUrlPipe } from './pipes/safe-url.pipe';
 
@@ -17,6 +18,7 @@ import { SafeUrlPipe } from './pipes/safe-url.pipe';
 	  	ReactiveFormsModule, 
 	  	RouterModule, 
 	  	TranslateModule, 
+	  	AssetManagerComponent,
 	  	UploaderComponent,
 	  	LoadingButtonComponent,
 	  	SafeUrlPipe
@@ -28,6 +30,7 @@ import { SafeUrlPipe } from './pipes/safe-url.pipe';
   		ReactiveFormsModule, 
   		RouterModule, 
   		TranslateModule, 
+  		AssetManagerComponent,
   		UploaderComponent,
   		LoadingButtonComponent,
   		SafeUrlPipe

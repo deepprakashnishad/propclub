@@ -1,0 +1,134 @@
+import { Component, EventEmitter, Input, Output, ViewChild, AfterViewInit } from '@angular/core';
+import { QuillEditorComponent } from 'ngx-quill';
+import Quill from 'quill';
+import { QuillBetterTable } from 'quill-better-table';
+import { MaterialModules } from './../../../material.module';
+import { SharedModule } from '../../shared.module';
+
+
+@Component({
+  selector: 'app-rich-text-sidebar',
+  templateUrl: './rich-text-sidebar.component.html',
+  styleUrls: ['./rich-text-sidebar.component.scss'],
+  standalone: true,
+  imports: [QuillEditorComponent, SharedModule, MaterialModules]
+})
+export class RichTextSidebarComponent implements AfterViewInit {
+  @Input() content = '';
+  @Input() visible = false;
+  @Output() visibleChange = new EventEmitter<boolean>();
+  @Output() saved = new EventEmitter<string>();
+  @Output() closed = new EventEmitter<void>();
+
+  @ViewChild(QuillEditorComponent) editor!: QuillEditorComponent;
+
+  // Editor configuration
+  modules = {
+    toolbar: [
+      ['bold', 'italic', 'underline', 'strike'],
+      ['blockquote', 'code-block'],
+      [{ 'header': 1 }, { 'header': 2 }],
+      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+      [{ 'script': 'sub'}, { 'script': 'super' }],
+      [{ 'indent': '-1'}, { 'indent': '+1' }],
+      [{ 'direction': 'rtl' }],
+      [{ 'size': ['small', false, 'large', 'huge'] }],
+      [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+      [{ 'color': [] }, { 'background': [] }],
+      [{ 'font': [] }],
+      [{ 'align': [] }],
+      ['link', 'image', 'video', 'formula'],
+      ['insertTable'] // Table support
+    ],
+    imageResize: {
+    },
+    betterTable: {
+      operationMenu: {
+        items: {
+          insertColumnRight: {
+            text: 'Insert column right'
+          },
+          insertRowBelow: {
+            text: 'Insert row below'
+          }
+        }
+      }
+    }
+  };
+
+  async ngAfterViewInit() {
+    await this.initializeImageResize();
+    this.setupImageHandler();
+  }
+
+  private async initializeImageResize() {
+    try {
+      const ImageResize = (await import('quill-image-resize-module')).default;
+      Quill.register('modules/imageResize', ImageResize);
+      
+      // Update modules config
+      this.modules = {
+        ...this.modules,
+        imageResize: {
+          displaySize: true,
+          modules: ['Resize', 'DisplaySize']
+        }
+      };
+    } catch (error) {
+      console.warn('Image resize module not available:', error);
+      // Fallback without image resize
+      this.modules = {
+        ...this.modules,
+        imageResize: undefined
+      };
+    }
+  }
+
+  private setupImageHandler() {
+    const toolbar = this.editor.quillEditor.getModule('toolbar') as {
+      addHandler: (format: string, handler: () => void) => void
+    };
+    
+    if (toolbar && toolbar.addHandler) {
+      toolbar.addHandler('image', this.imageHandler.bind(this));
+    }
+  }
+
+  private imageHandler() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (file) {
+        // Replace with your actual upload service
+        const imageUrl = await this.uploadImage(file);
+        const range = this.editor.quillEditor.getSelection();
+        this.editor.quillEditor.insertEmbed(range?.index || 0, 'image', imageUrl);
+      }
+    };
+    
+    input.click();
+  }
+
+  private uploadImage(file: File): Promise<string> {
+    return new Promise((resolve) => {
+      // Mock upload - replace with real API call
+      setTimeout(() => {
+        const mockUrl = URL.createObjectURL(file);
+        resolve(mockUrl);
+      }, 1000);
+    });
+  }
+
+  save() {
+    this.saved.emit(this.content);
+    this.close();
+  }
+
+  close() {
+    this.visibleChange.emit(false);
+    this.closed.emit();
+  }
+}

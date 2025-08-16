@@ -1,0 +1,94 @@
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 800px;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+  transition: all 0.3s ease;
+
+  .sidebar-content {
+    width: 100%;
+    height: 100%;
+    background: white;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+
+    .sidebar-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+    }
+
+    .editor-container {
+      flex: 1;
+      padding: 24px;
+      overflow: auto;
+
+      .ql-container {
+        height: calc(100vh - 200px);
+        font-family: inherit;
+      }
+    }
+  }
+}
+
+/* Add these styles to fix the toolbar appearance */
+.ql-toolbar.ql-snow {
+  border: 1px solid #ccc !important;
+  border-radius: 4px 4px 0 0 !important;
+  background-color: #f8f9fa !important;
+  padding: 8px !important;
+}
+
+.ql-container.ql-snow {
+  border: 1px solid #ccc !important;
+  border-radius: 0 0 4px 4px !important;
+  font-family: inherit !important;
+  font-size: 16px !important;
+}
+
+.ql-editor {
+  min-height: 300px !important;
+  padding: 15px !important;
+}
+
+/* Fix icon sizes */
+.ql-snow .ql-stroke {
+  stroke-width: 2px !important;
+}
+
+.ql-snow .ql-fill {
+  fill: #444 !important;
+}
+
+/* Sidebar specific styles */
+.sidebar-overlay {
+  /* ... your existing sidebar styles ... */
+  
+  .ql-toolbar button {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 3px !important;
+  }
+  
+  .ql-toolbar .ql-formats {
+    margin-right: 10px !important;
+  }
+}

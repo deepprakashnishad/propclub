@@ -27,6 +27,26 @@ $sizes: (2, 4, 8, 10, 12, 16, 20, 24, 32, 40); // Add more values as needed
 }
 
 @each $size in $sizes {
+  .cm-#{$size} > * {
+    margin: #{$size}px !important;
+  }
+  
+  // Optional: Add directional variants
+  .cmt-#{$size} > * {
+    margin-top: #{$size}px !important;
+  }
+  .cmb-#{$size} > * {
+    margin-bottom: #{$size}px !important;
+  }
+  .cml-#{$size} > * {
+    margin-left: #{$size}px !important;
+  }
+  .cmr-#{$size} > * {
+    margin-right: #{$size}px !important;
+  }
+}
+
+@each $size in $sizes {
   .p#{$size} { padding: #{$size}px !important; }
   .pt-#{$size} { padding-top: #{$size}px !important; }
   .pb-#{$size} { padding-bottom: #{$size}px !important; }
@@ -114,10 +134,12 @@ $breakpoints: (
 }
 
 // Utility classes
+.fxHide-lt-xs { @include hide-below(xs); }
 .fxHide-lt-sm { @include hide-below(sm); }
 .fxHide-lt-md { @include hide-below(md); }
 .fxHide-lt-lg { @include hide-below(lg); }
 
+.fxHide-gt-xs { @include hide-above(xs); }
 .fxHide-gt-sm { @include hide-above(sm); }
 .fxHide-gt-md { @include hide-above(md); }
 .fxHide-gt-lg { @include hide-above(lg); }
@@ -126,8 +148,8 @@ $breakpoints: (
 /* Base flex container */
 .flex-row {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  flex-wrap: wrap;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
@@ -343,4 +365,43 @@ iframe {
 
 .mat-mdc-form-field-has-icon-prefix .mat-mdc-text-field-wrapper{
   padding-left: 12px !important;
+}
+
+/* Minimal required CKEditor 5 styles */
+.ck.ck-editor {
+    display: block;
+    max-width: 100%;
+}
+.ck.ck-content {
+    min-height: 300px;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-top: none;
+}
+.ck.ck-toolbar {
+    border: 1px solid #ddd;
+    border-radius: 4px 4px 0 0;
+}
+
+/* Force text labels */
+.ck.ck-button:not(.ck-button_with-text) {
+  width: auto !important;
+  padding: 0 10px !important;
+
+  & .ck-button__label {
+    display: inline-block !important;
+    font-size: 12px;
+  }
+
+  & .ck-icon {
+    display: none !important;
+  }
+}
+
+/* Custom button labels */
+.ck.ck-button[aria-label="Highlight"] .ck-button__label::after {
+  content: "Highlight";
+}
+.ck.ck-button[aria-label="Note"] .ck-button__label::after {
+  content: "Note";
 }

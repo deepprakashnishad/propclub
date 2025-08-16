@@ -1,0 +1,54 @@
+/* Main container */
+.assets-container {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Each asset section */
+.asset-section {
+  margin-bottom: 1.5rem;
+  width: 100%;
+}
+
+/* Container for each asset item */
+.asset-item {
+  margin: 0.5rem 0;
+  width: 100%;
+}
+
+/* Special container for URLs */
+.url-container {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  position: relative;
+  padding-right: 20px; /* Space for optional copy button */
+}
+
+/* The link styling that finally works */
+.asset-link {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: #0066cc;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.asset-link:hover {
+  color: #004499;
+  text-decoration: underline;
+}
+
+/* For mobile responsiveness */
+@media (max-width: 768px) {
+  .asset-link {
+    white-space: normal;
+    word-break: break-all;
+  }
+}
