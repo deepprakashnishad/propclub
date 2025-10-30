@@ -1,14 +1,12 @@
 <div class="container">
   <mat-nav-list class="sidebar">
     <h3>Subjects</h3>
-    <mat-list-item
-      *ngFor="let subject of subjects()"
-      (click)="selectSubject(subject)"
-      [class.selected]="selectedSubject()?.id === subject.id"
-    >
-      <span>{{ subject.name }}<button mat-icon-button (click)="navigateTo(subject.id, $event)">
+    <mat-list-item *ngFor="let subject of subjects()" (click)="selectSubject(subject)"
+      [class.selected]="selectedSubject()?.id === subject.id">
+      <span [matTooltip]="subject.name">{{ subject.name }}</span>
+      <button mat-icon-button (click)="navigateTo(subject.id, $event)">
         <span class="material-icons">open_in_new</span>
-      </button></span>
+      </button>
     </mat-list-item>
     <button mat-stroked-button color="primary" (click)="resetForm()">+ New Subject</button>
   </mat-nav-list>
@@ -35,13 +33,9 @@
         </mat-select>
       </mat-form-field>
 
-      <app-asset-manager
-        *ngIf="selectedSubject()?.id"
-        [maxAllowedFileSize]="102400"
-        [uploadPath]="'subject/'+selectedSubject()?.id"
-        [assets]="selectedSubject()?.assets"
-        (assetsUploaded)="assetsUploaded($event)"
-      ></app-asset-manager>
+      <app-asset-manager *ngIf="selectedSubject()?.id" [maxAllowedFileSize]="102400"
+        [uploadPath]="'subject/'+selectedSubject()?.id" [assets]="selectedSubject()?.assets"
+        (assetsUploaded)="assetsUploaded($event)"></app-asset-manager>
 
       <!-- <app-uploader 
         *ngIf="selectedSubject()?.id"
@@ -81,13 +75,7 @@
         <button mat-raised-button color="primary" type="submit">
           {{ selectedSubject() ? 'Update' : 'Create' }}
         </button>
-        <button
-          mat-raised-button
-          color="warn"
-          type="button"
-          (click)="deleteSubject()"
-          *ngIf="selectedSubject()"
-        >
+        <button mat-raised-button color="warn" type="button" (click)="deleteSubject()" *ngIf="selectedSubject()">
           Delete
         </button>
       </div>

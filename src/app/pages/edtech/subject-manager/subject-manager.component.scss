@@ -35,3 +35,23 @@
   display: flex;
   gap: 1rem;
 }
+
+::ng-deep .mat-mdc-list-item-unscoped-content {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0; /* prevents flex overflow */
+}
+
+::ng-deep .mat-mdc-list-item-unscoped-content span:first-child {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0; /* required for ellipsis to work in flex */
+}
+
+::ng-deep .mat-mdc-list-item-unscoped-content button {
+  flex-shrink: 0; /* ensures button stays visible */
+  margin-left: 8px;
+}
