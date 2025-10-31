@@ -1,12 +1,11 @@
 <div class="container">
   <mat-nav-list class="sidebar">
     <h3>Topics</h3>
-    <mat-list-item
-      *ngFor="let topic of topics"
-      (click)="selectedTopic=topic"
-      [class.selected]="selectedTopic?.id === topic?.id"
-    >
-      <span>{{ topic?.name }}<button mat-icon-button (click)="navigateTo(topic?.id, $event)"><span class="material-icons">open_in_new</span></button></span>
+    <mat-list-item *ngFor="let topic of topics" (click)="selectedTopic=topic"
+      [class.selected]="selectedTopic?.id === topic?.id">
+      <span [matTooltip]="topic?.name">{{ topic?.name }}</span>
+      <button mat-icon-button (click)="navigateTo(topic?.id, $event)"><span
+          class="material-icons">open_in_new</span></button>
     </mat-list-item>
     <button mat-stroked-button color="primary" (click)="resetForm()">+ New Topic</button>
   </mat-nav-list>
@@ -23,26 +22,17 @@
         <textarea matInput [(ngModel)]="selectedTopic.description"></textarea>
       </mat-form-field>
 
-      <app-asset-manager
-        *ngIf="selectedTopic?.id"
-        [maxAllowedFileSize]="102400"
-        [uploadPath]="'subject/' + subjectId + '/topics/' + selectedTopic?.id"
-        [assets]="selectedTopic?.assets"
-        (assetsUploaded)="assetsUploaded($event)"
-      ></app-asset-manager>
+      <app-asset-manager *ngIf="selectedTopic?.id" [maxAllowedFileSize]="102400"
+        [uploadPath]="'subject/' + subjectId + '/topics/' + selectedTopic?.id" [assets]="selectedTopic?.assets"
+        (assetsUploaded)="assetsUploaded($event)"></app-asset-manager>
 
 
       <div class="buttons">
         <button mat-raised-button color="primary" (click)="saveTopic()">
           {{ selectedTopic.id ? 'Update' : 'Create' }}
         </button>
-        <button
-          mat-raised-button
-          color="warn"
-          type="button"
-          (click)="deleteTopic(selectedTopic.id)"
-          *ngIf="selectedTopic.id"
-        >
+        <button mat-raised-button color="warn" type="button" (click)="deleteTopic(selectedTopic.id)"
+          *ngIf="selectedTopic.id">
           Delete
         </button>
       </div>
