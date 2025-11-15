@@ -39,4 +39,8 @@ export class TopicService {
   delete(id: string): Observable<any> {
     return this.http.delete(`${this.baseUrl}/${id}`);
   }
+
+  generateTopics(subjectId: string): Observable<any>{
+    return this.http.get(`${this.baseUrl}/generateTopics?subjectId=${subjectId}`);
+  }
 }

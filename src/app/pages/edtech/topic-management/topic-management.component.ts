@@ -9,7 +9,7 @@ import { NotifierService } from '../../../services/notifier.service';
 @Component({
   selector: 'app-topic',
   standalone: true,
-  imports: [SharedModule, MaterialModules],
+  imports: [SharedModule],
   templateUrl: './topic-management.component.html',
   styleUrl: './topic-management.component.scss'
 })
@@ -111,5 +111,11 @@ export class TopicManagementComponent implements OnInit {
 
   deleteTopic(topicId){
 
+  }
+
+  generateTopics(){
+    this.topicService.generateTopics(this.subjectId).subscribe(result=>{
+      console.log(result);
+    });
   }
 }

@@ -1,11 +1,18 @@
 <div class="container">
   <mat-nav-list class="sidebar">
     <h3>Topics</h3>
+    <button mat-raised-button color="primary" (click)="generateTopics()">
+      Generate Topics
+    </button>
     <mat-list-item *ngFor="let topic of topics" (click)="selectedTopic=topic"
       [class.selected]="selectedTopic?.id === topic?.id">
-      <span [matTooltip]="topic?.name">{{ topic?.name }}</span>
-      <button mat-icon-button (click)="navigateTo(topic?.id, $event)"><span
-          class="material-icons">open_in_new</span></button>
+      <span [matTooltip]="topic?.name">{{ topic?.name }}
+        </span>
+      <button mat-icon-button (click)="navigateTo(topic?.id, $event)">
+          <span
+          class="material-icons">open_in_new</span>
+        </button>
+      
     </mat-list-item>
     <button mat-stroked-button color="primary" (click)="resetForm()">+ New Topic</button>
   </mat-nav-list>

@@ -1,0 +1,33 @@
+<!-- src/app/editor/editor.component.html -->
+<div class="editor-shell">
+  <div class="meta-bar">
+    <input placeholder="Title" [(ngModel)]="title" class="title-input" />
+    <input placeholder="Subject" [(ngModel)]="subject" class="meta-input" />
+    <input placeholder="Topic" [(ngModel)]="topic" class="meta-input" />
+    <select [(ngModel)]="level" class="meta-input">
+      <option *ngFor="let l of [1,2,3,4,5,6,7,8,9,10,11,12]" [value]="l">Level {{l}}</option>
+    </select>
+    <button (click)="saveDraft()" [disabled]="loading">Save</button>
+    <button (click)="togglePreview()" [disabled]="loading">{{ previewMode ? 'Edit' : 'Preview' }}</button>
+    <span class="saved-msg" *ngIf="savedMessage">{{ savedMessage }}</span>
+  </div>
+
+  <div class="toolbar">
+    <button (click)="editor?.chain().focus().toggleBold().run()" title="Bold">B</button>
+    <button (click)="editor?.chain().focus().toggleItalic().run()" title="Italic">I</button>
+    <button (click)="editor?.chain().focus().toggleBulletList().run()" title="Bullet">• List</button>
+    <button (click)="editor?.chain().focus().toggleHeading({ level: 2 }).run()" title="H2">H2</button>
+    <button (click)="editor?.chain().focus().setParagraph().run()" title="Paragraph">P</button>
+    <button (click)="generateExamples()" title="Generate examples">AI: Examples</button>
+    <button (click)="generateImagePromptsForContent()" title="Generate image prompts">AI: Image Prompts</button>
+    <button (click)="refineSelection()" title="Refine">AI: Refine</button>
+  </div>
+
+  <div class="editor-area" *ngIf="!previewMode">
+    <editor-content [editor]="editor"></editor-content>
+  </div>
+
+  <div class="preview-area" *ngIf="previewMode">
+    <div class="preview" [innerHTML]="getHtmlForPreview()"></div>
+  </div>
+</div>

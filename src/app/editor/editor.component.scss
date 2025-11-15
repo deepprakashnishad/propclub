@@ -1,0 +1,49 @@
+/* src/app/editor/editor.component.scss */
+.editor-shell {
+  border-radius: 8px;
+  border: 1px solid #e6e6e6;
+  padding: 12px;
+  background: #fff;
+}
+
+.meta-bar {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-bottom:12px;
+}
+.title-input {
+  font-size:16px;
+  padding:8px;
+  flex:1;
+}
+.meta-input {
+  padding:6px;
+  min-width:120px;
+}
+
+.toolbar {
+  display:flex;
+  gap:6px;
+  margin-bottom:10px;
+}
+.toolbar button {
+  padding:6px 10px;
+  background:#f7f7f7;
+  border:1px solid #ddd;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.editor-area, .preview-area {
+  border: 1px solid #f0f0f0;
+  min-height: 380px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.preview .lesson-container {
+  font-family: 'Inter', sans-serif;
+  line-height: 1.6;
+}
