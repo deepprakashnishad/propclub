@@ -24,7 +24,9 @@
   </div>
 
   <div class="editor-area" *ngIf="!previewMode">
-    <editor-content [editor]="editor"></editor-content>
+    <div class="editor-wrapper">
+        <div #editorContainer class="editor"></div>
+    </div>
   </div>
 
   <div class="preview-area" *ngIf="previewMode">

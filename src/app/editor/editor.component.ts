@@ -1,5 +1,5 @@
 // src/app/editor/editor.component.ts
-import { Component, OnDestroy, OnInit, Input } from '@angular/core';
+import { Component, OnDestroy, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
 import { Editor, JSONContent } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Heading from '@tiptap/extension-heading';
@@ -13,13 +13,15 @@ import CodeBlock from '@tiptap/extension-code-block';
 import { ContentService } from './content.service';
 import { AiService } from './ai.service';
 import sanitizeHtml from 'sanitize-html';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-editor',
   standalone: true,
-  imports: [],
+  imports: [CommonModule, FormsModule],
   templateUrl: './editor.component.html',
-  styleUrls: ['./editor.component.css']
+  styleUrls: ['./editor.component.scss']
 })
 export class EditorComponent implements OnInit, OnDestroy {
   @Input() draftId?: string | null; // optional: load existing draft
@@ -27,6 +29,8 @@ export class EditorComponent implements OnInit, OnDestroy {
   previewMode = false;
   loading = false;
   savedMessage = '';
+
+  @ViewChild('editorContainer', { static: true }) editorContainer!: ElementRef;
 
   // Optional metadata fields to show above editor
   title = '';
@@ -37,7 +41,13 @@ export class EditorComponent implements OnInit, OnDestroy {
   constructor(private contentService: ContentService, private aiService: AiService) {}
 
   ngOnInit(): void {
-    this.initEditor();
+    this.editor = new Editor({
+      element: this.editorContainer.nativeElement,   // 👈 mount tiptap to div
+      extensions: [
+        StarterKit,
+      ],
+      content: '<p>Hello World!</p>'
+    });
     if (this.draftId) {
       this.loadDraft(this.draftId);
     } else {

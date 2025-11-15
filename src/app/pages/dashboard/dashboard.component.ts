@@ -5,13 +5,15 @@ import { MaterialModules } from './../../../material.module';
 import { isPlatformBrowser } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartType } from 'chart.js';
+import { EditorComponent } from '../../editor/editor.component';
 
 
 @Component({
   selector: 'app-dashboard',
-  imports: [SharedModule, BaseChartDirective],
+  imports: [SharedModule, BaseChartDirective, EditorComponent],
   standalone: true,
-  templateUrl: './dashboard.component.html',
+  template: `<app-editor></app-editor>`,
+  // templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements AfterViewInit {
