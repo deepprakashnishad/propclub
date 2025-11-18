@@ -16,9 +16,8 @@
       <!-- Nested node -->
       <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">
         <div class="mat-tree-node">
-          <button mat-icon-button matTreeNodeToggle
-                  [attr.aria-label]="'Toggle ' + node.subtopic"
-                  (click)="toggleNode(node); $event.stopPropagation()">
+          <button mat-icon-button matTreeNodeToggle [attr.aria-label]="'Toggle ' + node.subtopic"
+            (click)="toggleNode(node); $event.stopPropagation()">
             <mat-icon>
               {{ expansionState.get(node.id) ? 'expand_more' : 'chevron_right' }}
             </mat-icon>
@@ -50,24 +49,13 @@
     <button mat-stroked-button color="primary" (click)="addRootContent()">+ New Root Content</button>
   </mat-nav-list>
 
+
   <!-- Main content pane -->
   <div class="main-content">
-    <form [formGroup]="contentForm">
+    <form [formGroup]="contentForm" *ngIf="!showContentItems">
       <mat-form-field appearance="fill" class="full-width">
         <mat-label>Subtopic</mat-label>
         <input matInput formControlName="subtopic" />
-      </mat-form-field>
-
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Source</mat-label>
-        <mat-select formControlName="source">
-          <mat-option value="AI">AI</mat-option>
-          <mat-option value="YouTube">YouTube</mat-option>
-          <mat-option value="Manual">Manual</mat-option>
-          <mat-option value="Imported">Imported</mat-option>
-          <mat-option value="PDF Upload">PDF Upload</mat-option>
-          <mat-option value="Mixed">Mixed</mat-option>
-        </mat-select>
       </mat-form-field>
 
       <mat-form-field appearance="fill" class="full-width">
@@ -77,82 +65,111 @@
 
       <mat-form-field appearance="fill" class="full-width">
         <mat-label>Estimated Time (Min)</mat-label>
-        <input type="number" matInput formControlName="estimatedTimeMin"/>
+        <input type="number" matInput formControlName="estimatedTimeMin" />
       </mat-form-field>
 
-      <button mat-raised-button color="primary" (click)="showEditor=true">Show HTML Editor</button>
-      <!-- <app-html-editor-sidebar
-        [(isVisible)]="showEditor"
-        [content]="htmlContent"
-        (saved)="onContentSaved($event)">
-      </app-html-editor-sidebar> -->
-
+      <!-- Static Output Type -->
       <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Text</mat-label>
-        <textarea matInput formControlName="text"></textarea>
+        <mat-label>Output Type</mat-label>
+        <mat-select formControlName="outputType">
+          <mat-option value="explanation">Explanation</mat-option>
+          <mat-option value="summary">Summary</mat-option>
+          <mat-option value="quiz">Quiz</mat-option>
+          <mat-option value="activity">Activity</mat-option>
+          <mat-option value="flashcard">Flashcard</mat-option>
+        </mat-select>
       </mat-form-field>
 
-      <h4>URLs</h4>
-      <div formArrayName="urls">
-        <div *ngFor="let url of urls.controls; let i = index" [formGroupName]="i" class="url-row">
-          <mat-form-field appearance="fill" class="half-width">
-            <mat-label>Title</mat-label>
-            <input matInput formControlName="title" />
-          </mat-form-field>
+      <!-- Static Content Structure Type -->
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Content Structure Type</mat-label>
+        <mat-select formControlName="contentStructureType">
+          <mat-option value="auto">Auto</mat-option>
+          <mat-divider></mat-divider>
+          <mat-optgroup label="Structured Types">
+            <mat-option value="process">Process (stepwise phenomena)</mat-option>
+            <mat-option value="definition">Definition (key terms/concepts)</mat-option>
+            <mat-option value="comparison">Comparison (contrasting ideas)</mat-option>
+            <mat-option value="timeline">Timeline (historical or sequential)</mat-option>
+            <mat-option value="story">Story (moral or narrative)</mat-option>
+            <mat-option value="experiment">Experiment (hands-on demonstration)</mat-option>
+            <mat-option value="causeEffect">Cause & Effect (relationship-based)</mat-option>
+            <mat-option value="classification">Classification (grouping concepts)</mat-option>
+          </mat-optgroup>
+        </mat-select>
+      </mat-form-field>
 
-          <mat-form-field appearance="fill" class="half-width">
-            <mat-label>Description</mat-label>
-            <input matInput formControlName="description" />
-          </mat-form-field>
-
-          <mat-form-field appearance="fill" class="full-width">
-            <mat-label>URL</mat-label>
-            <input matInput formControlName="url" />
-          </mat-form-field>
-
-          <button mat-icon-button color="warn" (click)="removeUrl(i)">
-            <mat-icon>delete</mat-icon>
-          </button>
-        </div>
-      </div>
-      <button mat-stroked-button color="accent" (click)="addUrl()" type="button">+ Add URL</button>
-
-      <!-- Add uploaders later for imgs/vids/pdfs if needed -->
-      <app-uploader
-        *ngIf="selectedContent?.id"
-        [maxAllowedFileSize]="102400"
-        [uploadPath]="'/topicLevel/' + topicLevelId + '/content/' + selectedContent?.id"
-        [isMultiple]="true"
-        uploadServer="cloudinary"
-        (imageUploaded)="assetsUploaded($event)"
-        header="Upload PDFs, Images, and Videos"
-        [displayUploadedFiles]="true"
-      ></app-uploader>
-      <div *ngIf="selectedContent?.assets">
-        <div *ngIf="selectedContent.assets.pdfs?.length">PDFs:</div>
-        <a *ngFor="let pdf of selectedContent.assets.pdfs" [href]="pdf.downloadUrl" target="_blank">{{ pdf.downloadUrl }}</a>
-
-        <div *ngIf="selectedContent.assets.images?.length">Images:</div>
-        <img *ngFor="let img of selectedContent.assets.images" [src]="img.downloadUrl" height="50" />
-
-        <div *ngIf="selectedContent.assets.vids?.length">Videos:</div>
-        <video *ngFor="let vid of selectedContent.assets.vids" [src]="vid.downloadUrl" controls width="200"></video>
-      </div>
-
-      <div class="buttons">
-        <button mat-raised-button color="primary" (click)="onSave()">
-          {{ selectedContent?.id ? 'Update' : 'Create' }}
-        </button>
-        <button
-          mat-raised-button
-          color="warn"
-          type="button"
-          *ngIf="selectedContent?.id"
-          (click)="deleteContent(selectedContent.id)"
-        >
-          Delete
-        </button>
-      </div>
+      <button mat-raised-button color="primary" type="button" (click)="fetchContent()" [disabled]="contentForm.invalid">
+        Get Content
+      </button>
     </form>
+
+    <div *ngIf="contentItems?.length > 0 && showContentItems" class="pagination-wrapper">
+      <button mat-stroked-button color="accent" (click)="showContentItems = false">
+        ← View Inputs Again
+      </button>
+      <!-- Display Single Page -->
+      <div class="content-page">
+        <h2>{{ contentItems[currentPage].conceptTitle }}</h2>
+        <p>{{ contentItems[currentPage].detailedExplanation }}</p>
+
+        <h3>Key Points</h3>
+        <ul>
+          <li *ngFor="let point of contentItems[currentPage].keyPoints">{{ point }}</li>
+        </ul>
+
+        <p><strong>Analogy:</strong> {{ contentItems[currentPage].analogy }}</p>
+        <p><strong>Fun Fact:</strong> {{ contentItems[currentPage].funFact }}</p>
+
+        <h3>Storyboard Hints</h3>
+        <ul>
+          <li *ngFor="let hint of contentItems[currentPage].storyboardHints">{{ hint }}</li>
+        </ul>
+
+        <p><strong>Media:</strong> {{ contentItems[currentPage].recommendedMediaType }}</p>
+        <p><strong>Reading Time:</strong> {{ contentItems[currentPage].estimatedReadingTime }}</p>
+      </div>
+
+      <editor class="mb-4" [init]="init" [(ngModel)]="htmlContent" licenseKey="gpl">
+      </editor>
+
+      <button mat-raised-button color="primary" class="mt-4" (click)="fetchImagePrompts()">
+        Fetch Image Prompts
+      </button>
+
+      <div class="prompt-chips" *ngIf="imagePrompts?.length > 0">
+        <mat-chip-listbox>
+          <mat-chip *ngFor="let p of imagePrompts" class="prompt-pill">
+            {{ p.prompt }}
+            <button mat-icon-button (click)="copyPrompt(p.prompt)">
+              <mat-icon>content_copy</mat-icon>
+            </button>
+          </mat-chip>
+        </mat-chip-listbox>
+      </div>
+
+      <div class="buttons" style="justify-content: space-between;">
+        <button mat-flat-button color="accent" type="button" (click)="openPreview()">
+          👁️ Preview
+        </button>
+
+        <button mat-raised-button color="primary" (click)="onSave()">
+          {{ selectedContent?.id ? 'Update Content' : 'Save Content' }}
+        </button>
+      </div>
+      
+      <!-- Pagination Buttons -->
+      <div class="pagination-buttons">
+        <button mat-button (click)="goPrev()" [disabled]="currentPage === 0">
+          ⟵ Previous
+        </button>
+
+        <span>Page {{ currentPage + 1 }} / {{ contentItems.length }}</span>
+
+        <button mat-button (click)="goNext()" [disabled]="!savedStatus[currentPage] || currentPage === contentItems.length - 1">
+          Next ⟶
+        </button>
+      </div>
+    </div>
   </div>
 </div>
