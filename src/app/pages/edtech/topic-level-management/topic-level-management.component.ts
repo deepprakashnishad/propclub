@@ -19,9 +19,9 @@ export class TopicLevelManagementComponent implements OnInit {
   selectedLevel: TopicLevel = new TopicLevel();
 
   levelLabels: string[] = [
-    'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 
-    'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 
-    'Class 11', 'Class 12', 'Novice', 'Basic', 
+    'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
+    'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10',
+    'Class 11', 'Class 12', 'Novice', 'Basic',
     'Intermediate', 'Advanced', 'Expert', 'Professional'
   ];
 
@@ -33,7 +33,7 @@ export class TopicLevelManagementComponent implements OnInit {
     private router: Router,
     private topicLevelService: TopicLevelService,
     private notifier: NotifierService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.subjectId = this.route.snapshot.paramMap.get('subjectId')!;
@@ -92,6 +92,12 @@ export class TopicLevelManagementComponent implements OnInit {
 
   navigateTo(id: string, event: Event) {
     event.preventDefault();
-    this.router.navigate([`/edtech/content-tree/${id}`]);
+    this.router.navigate([`/edtech/content-tree/${id}`], {
+      state: {
+        subjectId: this.subjectId,
+        topicId: this.topicId,
+        topicLevel: this.selectedLevel.level
+      }
+    });
   }
 }

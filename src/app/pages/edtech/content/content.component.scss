@@ -87,3 +87,38 @@
 .mat-tree-node > span{
   cursor: pointer;
 }
+
+::ng-deep .fullscreen-dialog .mat-mdc-dialog-container {
+  padding: 0 !important;
+  height: 100vh;
+  max-height: 100vh;
+}
+::ng-deep mat-chip.ai-command-chip {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 4px 8px !important;
+  border-radius: 16px !important;
+  background-color: #f1f3f4 !important;
+  font-size: 14px !important;
+  cursor: default;
+}
+
+::ng-deep mat-chip.ai-command-chip .cmd-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+
+::ng-deep mat-chip.ai-command-chip button {
+  height: 24px;
+  width: 24px;
+  min-width: unset;
+}
+
+::ng-deep .mat-mdc-chip-action-label {
+  display: inline-flex;
+  align-items: center;
+}
